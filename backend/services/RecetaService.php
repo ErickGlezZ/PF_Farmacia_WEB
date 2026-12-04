@@ -39,8 +39,8 @@ class RecetaService {
 
         $id = $receta->getIdReceta();
 
-        if (!is_numeric($id) || (int)$id <= 0) {
-            throw new \InvalidArgumentException("El ID de la receta es obligatorio.");
+        if (!is_numeric($id) || (int)$id <= 0 || (int)$id != $id) {
+            throw new \InvalidArgumentException("El ID de la receta no es válido.");
         }
 
         $this->validarReceta($receta);
@@ -63,11 +63,10 @@ class RecetaService {
         return $this->recetaRepository->buscarPorFiltros($filtros);
     }
 
-
     // Contar recetas relacionadas con un paciente
     public function contarPorPaciente($idPaciente) {
 
-        if (!is_numeric($idPaciente) || (int)$idPaciente <= 0) {
+        if (!is_numeric($idPaciente) || (int)$idPaciente <= 0 || (int)$idPaciente != $idPaciente) {
             throw new \InvalidArgumentException("El ID del paciente no es válido.");
         }
 
@@ -76,6 +75,10 @@ class RecetaService {
 
     // Validar información de la receta
     private function validarReceta(Receta $receta) {
+
+        // ==========================================
+        // VALIDAR CAMPOS OBLIGATORIOS
+        // ==========================================
 
         $campos = [
             'Medicamento' => $receta->getMedicamento(),
@@ -90,51 +93,160 @@ class RecetaService {
             }
         }
 
-        // Validar médico
+        // ==========================================
+        // VALIDAR MÉDICO
+        // ==========================================
+
         $idMedico = $receta->getIdMedico();
 
-        if (!is_numeric($idMedico) || (int)$idMedico <= 0 || (int)$idMedico != $idMedico) {
+        if (
+            !is_numeric($idMedico) ||
+            (int)$idMedico <= 0 ||
+            (int)$idMedico != $idMedico
+        ) {
             throw new \InvalidArgumentException("El médico seleccionado no es válido.");
         }
 
-        // Validar paciente
+        // ==========================================
+        // VALIDAR PACIENTE
+        // ==========================================
+
         $idPaciente = $receta->getIdPaciente();
 
-        if (!is_numeric($idPaciente) || (int)$idPaciente <= 0 || (int)$idPaciente != $idPaciente) {
+        if (
+            !is_numeric($idPaciente) ||
+            (int)$idPaciente <= 0 ||
+            (int)$idPaciente != $idPaciente
+        ) {
             throw new \InvalidArgumentException("El paciente seleccionado no es válido.");
         }
 
-        // Validar cantidad
-        $cantidad = $receta->getCantidad();
+        // ==========================================
+        // VALIDAR MEDICAMENTO
+        // ==========================================
 
-        if (!is_numeric($cantidad) || (int)$cantidad <= 0 || (int)$cantidad != $cantidad) {
-            throw new \InvalidArgumentException("La cantidad debe ser un número entero mayor a cero.");
+        $medicamento = trim($receta->getMedicamento());
+
+        if (!preg_match('/^[\p{L}\s]+$/u', $medicamento)) {
+            throw new \InvalidArgumentException(
+                "El medicamento solo puede contener letras y espacios."
+            );
         }
 
-        // Validar fecha
+        if (mb_strlen($medicamento, 'UTF-8') > 100) {
+            throw new \InvalidArgumentException(
+                "El medicamento no debe superar los 100 caracteres."
+            );
+        }
+
+        // ==========================================
+        // VALIDAR CANTIDAD
+        // ==========================================
+
+        $cantidad = $receta->getCantidad();
+
+        if (
+            !is_numeric($cantidad) ||
+            !preg_match('/^[0-9]+$/', (string)$cantidad) ||
+            !filter_var($cantidad, FILTER_VALIDATE_INT) ||
+            (int)$cantidad <= 0
+        ) {
+            throw new \InvalidArgumentException(
+                "La cantidad debe ser un número entero positivo."
+            );
+        }
+
+        // ==========================================
+        // VALIDAR UNIDAD
+        // ==========================================
+
+        $unidadesPermitidas = [
+            'Tabletas',
+            'Cápsulas',
+            'Mililitros',
+            'Gotas',
+            'Piezas',
+            'Sobres',
+            'Aplicaciones'
+        ];
+
+        if (!in_array($receta->getUnidad(), $unidadesPermitidas, true)) {
+            throw new \InvalidArgumentException(
+                "La unidad seleccionada no es válida."
+            );
+        }
+
+        // ==========================================
+        // VALIDAR INDICACIONES
+        // ==========================================
+
+        $indicaciones = trim($receta->getIndicaciones());
+
+        if (!preg_match('/^[\p{L}\p{N}\s]+$/u', $indicaciones)) {
+            throw new \InvalidArgumentException(
+                "Las indicaciones solo pueden contener letras, números y espacios."
+            );
+        }
+
+        if (mb_strlen($indicaciones, 'UTF-8') > 100) {
+            throw new \InvalidArgumentException(
+                "Las indicaciones no deben superar los 100 caracteres."
+            );
+        }
+
+        // ==========================================
+        // VALIDAR FECHA
+        // ==========================================
+
         $fecha = $receta->getFecha();
 
-        $fechaValida = \DateTime::createFromFormat('!Y-m-d', $fecha);
+        if (!is_string($fecha) || trim($fecha) === '') {
+            throw new \InvalidArgumentException(
+                "La fecha de la receta es obligatoria."
+            );
+        }
+
+        $zonaHoraria = new \DateTimeZone('America/Mexico_City');
+
+        $fechaValida = \DateTimeImmutable::createFromFormat(
+            '!Y-m-d',
+            $fecha,
+            $zonaHoraria
+        );
+
+        $erroresFecha = \DateTimeImmutable::getLastErrors();
 
         if (
             !$fechaValida ||
+            ($erroresFecha !== false && (
+                $erroresFecha['warning_count'] > 0 ||
+                $erroresFecha['error_count'] > 0
+            )) ||
             $fechaValida->format('Y-m-d') !== $fecha
         ) {
-            throw new \InvalidArgumentException("La fecha de la receta no es válida.");
+            throw new \InvalidArgumentException(
+                "La fecha de la receta no es válida."
+            );
         }
 
-        // Validar longitudes máximas
-        $longitudes = [
-            'Medicamento' => 100,
-            'Unidad' => 20,
-            'Indicaciones' => 100
-        ];
+        // Obtener fecha actual
+        $hoy = new \DateTimeImmutable('today', $zonaHoraria);
 
-        foreach ($longitudes as $campo => $maximo) {
-
-            if (strlen($campos[$campo]) > $maximo) {
-                throw new \InvalidArgumentException("El campo $campo no debe superar los $maximo caracteres.");
-            }
+        // No permitir fechas futuras
+        if ($fechaValida > $hoy) {
+            throw new \InvalidArgumentException(
+                "No se permiten fechas futuras."
+            );
         }
+
+        // No permitir fechas con más de 5 años
+        $fechaMinima = $hoy->modify('-5 years');
+
+        if ($fechaValida < $fechaMinima) {
+            throw new \InvalidArgumentException(
+                "La fecha no puede tener más de 5 años de antigüedad."
+            );
+        }
+
     }
 }

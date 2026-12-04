@@ -7,7 +7,6 @@ require_once dirname(__DIR__, 3) . '/backend/config/Autoload.php';
 use App\facade\FarmaciaFacade;
 use App\Middleware\AuthMiddleware;
 
-// Proteger el dashboard
 AuthMiddleware::requireRole(
     ['Administrador', 'Empleado'],
     '../login.php'
@@ -23,9 +22,21 @@ unset($_SESSION['datos_receta']);
 $farmacia = new FarmaciaFacade();
 
 // Recuperar médico y paciente anteriores, si existen
-$medicoAnterior = !empty($datosReceta['id_Medico']) ? $farmacia->consultarMedico($datosReceta['id_Medico']) : null;
+$medicoAnterior = !empty($datosReceta['id_Medico'])
+    ? $farmacia->consultarMedico($datosReceta['id_Medico'])
+    : null;
 
-$pacienteAnterior = !empty($datosReceta['id_Paciente']) ? $farmacia->consultarPaciente($datosReceta['id_Paciente']) : null;
+$pacienteAnterior = !empty($datosReceta['id_Paciente'])
+    ? $farmacia->consultarPaciente($datosReceta['id_Paciente'])
+    : null;
+
+// Configurar rango permitido para las fechas
+$zonaHoraria = new DateTimeZone('America/Mexico_City');
+
+$hoy = new DateTimeImmutable('today', $zonaHoraria);
+
+$fechaMaxima = $hoy->format('Y-m-d');
+$fechaMinima = $hoy->modify('-5 years')->format('Y-m-d');
 
 ?>
 
@@ -191,8 +202,8 @@ $pacienteAnterior = !empty($datosReceta['id_Paciente']) ? $farmacia->consultarPa
 
                             <div class="row g-3">
 
-                                
                                 <div class="col-md-6">
+
                                     <label for="buscar_medico" class="form-label">
                                         Médico *
                                     </label>
@@ -232,15 +243,15 @@ $pacienteAnterior = !empty($datosReceta['id_Paciente']) ? $farmacia->consultarPa
                                         class="list-group mt-1"
                                     ></div>
 
-                                    <small class="text-muted">
+                                    <small class="form-text">
                                         Escribe al menos 2 caracteres para buscar un médico.
                                     </small>
+
                                 </div>
 
 
-
-                                
                                 <div class="col-md-6">
+
                                     <label for="buscar_paciente" class="form-label">
                                         Paciente *
                                     </label>
@@ -255,7 +266,7 @@ $pacienteAnterior = !empty($datosReceta['id_Paciente']) ? $farmacia->consultarPa
                                         value="<?= $pacienteAnterior
                                             ? htmlspecialchars(
                                                 $pacienteAnterior->getNombre() . ' ' .
-                                                $pacienteAnterior->getPrimerApe() . ' ' .
+                                                $pacienteAnterior->getPrimerAp() . ' ' .
                                                 $pacienteAnterior->getSegundoApe(),
                                                 ENT_QUOTES,
                                                 'UTF-8'
@@ -279,11 +290,11 @@ $pacienteAnterior = !empty($datosReceta['id_Paciente']) ? $farmacia->consultarPa
                                         class="list-group mt-1"
                                     ></div>
 
-                                    <small class="text-muted">
+                                    <small class="form-text">
                                         Escribe al menos 2 caracteres para buscar un paciente.
                                     </small>
-                                </div>
 
+                                </div>
 
                             </div>
 
@@ -331,9 +342,15 @@ $pacienteAnterior = !empty($datosReceta['id_Paciente']) ? $farmacia->consultarPa
                                         class="form-control"
                                         id="Fecha"
                                         name="Fecha"
+                                        min="<?= $fechaMinima ?>"
+                                        max="<?= $fechaMaxima ?>"
                                         required
                                         value="<?= htmlspecialchars($datosReceta['Fecha'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
                                     >
+
+                                    <small class="form-text">
+                                        Solo se permiten fechas de los últimos 5 años y hasta el día de hoy.
+                                    </small>
 
                                 </div>
 
@@ -345,12 +362,12 @@ $pacienteAnterior = !empty($datosReceta['id_Paciente']) ? $farmacia->consultarPa
                                     </label>
 
                                     <input
-                                        type="number"
+                                        type="text"
                                         class="form-control"
                                         id="Cantidad"
                                         name="Cantidad"
-                                        min="1"
-                                        step="1"
+                                        inputmode="numeric"
+                                        maxlength="15"
                                         placeholder="Ej. 2"
                                         required
                                         value="<?= htmlspecialchars($datosReceta['Cantidad'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
@@ -469,262 +486,546 @@ $pacienteAnterior = !empty($datosReceta['id_Paciente']) ? $farmacia->consultarPa
 
     </div>
 
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
 
-    
+
     <script>
-        document.addEventListener('DOMContentLoaded', function () {
 
-            // ==========================================
-            // ELEMENTOS DEL FORMULARIO
-            // ==========================================
+        
+document.addEventListener('DOMContentLoaded', function () {
 
-            const buscarMedico = document.getElementById('buscar_medico');
-            const idMedico = document.getElementById('id_Medico');
-            const sugerenciasMedicos = document.getElementById('sugerencias_medicos');
+    // ==========================================
+    // ELEMENTOS DEL FORMULARIO
+    // ==========================================
 
-            const buscarPaciente = document.getElementById('buscar_paciente');
-            const idPaciente = document.getElementById('id_Paciente');
-            const sugerenciasPacientes = document.getElementById('sugerencias_pacientes');
+    const buscarMedico = document.getElementById('buscar_medico');
+    const idMedico = document.getElementById('id_Medico');
+    const sugerenciasMedicos = document.getElementById('sugerencias_medicos');
 
-            const formulario = document.querySelector('form');
+    const buscarPaciente = document.getElementById('buscar_paciente');
+    const idPaciente = document.getElementById('id_Paciente');
+    const sugerenciasPacientes = document.getElementById('sugerencias_pacientes');
 
-            // Temporizadores independientes para cada búsqueda
-            let temporizadorMedico;
-            let temporizadorPaciente;
-
-            // Controlar solicitudes anteriores
-            let controladorMedico;
-            let controladorPaciente;
+    const formulario = document.querySelector('form');
 
 
-            // ==========================================
-            // FUNCIÓN PARA MOSTRAR SUGERENCIAS
-            // ==========================================
+    // ==========================================
+    // TEMPORIZADORES Y CONTROLADORES
+    // ==========================================
 
-            function mostrarSugerencias(contenedor, resultados, seleccionar) {
+    let temporizadorMedico;
+    let temporizadorPaciente;
+
+    let controladorMedico;
+    let controladorPaciente;
+
+
+    // ==========================================
+    // FUNCIÓN PARA CREAR MENSAJES
+    // ==========================================
+
+    function obtenerMensaje(campo) {
+
+        let mensaje = campo.parentElement.querySelector(
+            '.mensaje-validacion'
+        );
+
+        if (!mensaje) {
+
+            mensaje = document.createElement('small');
+
+            mensaje.className =
+                'mensaje-validacion text-danger d-block mt-1';
+
+            mensaje.style.display = 'none';
+
+            campo.insertAdjacentElement('afterend', mensaje);
+        }
+
+        return mensaje;
+    }
+
+
+    // ==========================================
+    // FUNCIÓN PARA MOSTRAR SUGERENCIAS
+    // ==========================================
+
+    function mostrarSugerencias(contenedor, resultados, seleccionar) {
+
+        contenedor.replaceChildren();
+
+        if (resultados.length === 0) {
+
+            const mensaje = document.createElement('div');
+
+            mensaje.className = 'list-group-item text-muted';
+            mensaje.textContent = 'No se encontraron resultados.';
+
+            contenedor.appendChild(mensaje);
+
+            return;
+        }
+
+        resultados.forEach(function (resultado) {
+
+            const opcion = document.createElement('button');
+
+            opcion.type = 'button';
+            opcion.className = 'list-group-item list-group-item-action';
+            opcion.textContent = resultado.texto;
+
+            opcion.addEventListener('click', function () {
+
+                seleccionar(resultado);
 
                 contenedor.replaceChildren();
 
-                if (resultados.length === 0) {
-                    const mensaje = document.createElement('div');
-                    mensaje.className = 'list-group-item text-muted';
-                    mensaje.textContent = 'No se encontraron resultados.';
-                    contenedor.appendChild(mensaje);
-                    return;
-                }
-
-                resultados.forEach(function (resultado) {
-
-                    const opcion = document.createElement('button');
-
-                    opcion.type = 'button';
-                    opcion.className = 'list-group-item list-group-item-action';
-
-                    opcion.textContent = resultado.texto;
-
-                    opcion.addEventListener('click', function () {
-                        seleccionar(resultado);
-                        contenedor.replaceChildren();
-                    });
-
-                    contenedor.appendChild(opcion);
-                });
-            }
-
-
-            // ==========================================
-            // BUSCAR MÉDICOS
-            // ==========================================
-
-            buscarMedico.addEventListener('input', function () {
-
-                clearTimeout(temporizadorMedico);
-
-                // Si cambia el texto, se invalida la selección anterior
-                idMedico.value = '';
-                buscarMedico.setCustomValidity('');
-                sugerenciasMedicos.replaceChildren();
-
-                const termino = buscarMedico.value.trim();
-
-                if (termino.length < 2) {
-                    return;
-                }
-
-                temporizadorMedico = setTimeout(async function () {
-
-                    if (controladorMedico) {
-                        controladorMedico.abort();
-                    }
-
-                    controladorMedico = new AbortController();
-
-                    try {
-
-                        const respuesta = await fetch(
-                            '../../scripts/buscar_medicos.php?q=' + encodeURIComponent(termino),
-                            { signal: controladorMedico.signal }
-                        );
-
-                        if (!respuesta.ok) {
-                            throw new Error('Error al buscar médicos.');
-                        }
-
-                        const medicos = await respuesta.json();
-
-                        const resultados = medicos.map(function (medico) {
-
-                            const nombreCompleto = [
-                                medico.nombre,
-                                medico.primer_apellido,
-                                medico.segundo_apellido
-                            ].filter(Boolean).join(' ');
-
-                            return {
-                                id: medico.id,
-                                texto: nombreCompleto + ' - ' + medico.especialidad
-                            };
-                        });
-
-                        mostrarSugerencias(
-                            sugerenciasMedicos,
-                            resultados,
-                            function (resultado) {
-                                idMedico.value = resultado.id;
-                                buscarMedico.value = resultado.texto;
-                                buscarMedico.setCustomValidity('');
-                            }
-                        );
-
-                    } catch (error) {
-
-                        if (error.name !== 'AbortError') {
-                            console.error(error);
-                            sugerenciasMedicos.replaceChildren();
-                        }
-
-                    }
-
-                }, 300);
-
             });
 
-
-            // ==========================================
-            // BUSCAR PACIENTES
-            // ==========================================
-
-            buscarPaciente.addEventListener('input', function () {
-
-                clearTimeout(temporizadorPaciente);
-
-                // Si cambia el texto, se invalida la selección anterior
-                idPaciente.value = '';
-                buscarPaciente.setCustomValidity('');
-                sugerenciasPacientes.replaceChildren();
-
-                const termino = buscarPaciente.value.trim();
-
-                if (termino.length < 2) {
-                    return;
-                }
-
-                temporizadorPaciente = setTimeout(async function () {
-
-                    if (controladorPaciente) {
-                        controladorPaciente.abort();
-                    }
-
-                    controladorPaciente = new AbortController();
-
-                    try {
-
-                        const respuesta = await fetch(
-                            '../../scripts/buscar_pacientes.php?q=' + encodeURIComponent(termino),
-                            { signal: controladorPaciente.signal }
-                        );
-
-                        if (!respuesta.ok) {
-                            throw new Error('Error al buscar pacientes.');
-                        }
-
-                        const pacientes = await respuesta.json();
-
-                        const resultados = pacientes.map(function (paciente) {
-
-                            const nombreCompleto = [
-                                paciente.nombre,
-                                paciente.primer_apellido,
-                                paciente.segundo_apellido
-                            ].filter(Boolean).join(' ');
-
-                            return {
-                                id: paciente.id,
-                                texto: nombreCompleto
-                            };
-                        });
-
-                        mostrarSugerencias(
-                            sugerenciasPacientes,
-                            resultados,
-                            function (resultado) {
-                                idPaciente.value = resultado.id;
-                                buscarPaciente.value = resultado.texto;
-                                buscarPaciente.setCustomValidity('');
-                            }
-                        );
-
-                    } catch (error) {
-
-                        if (error.name !== 'AbortError') {
-                            console.error(error);
-                            sugerenciasPacientes.replaceChildren();
-                        }
-
-                    }
-
-                }, 300);
-
-            });
-
-
-            // ==========================================
-            // VALIDAR SELECCIONES ANTES DE REGISTRAR
-            // ==========================================
-
-            formulario.addEventListener('submit', function (evento) {
-
-                if (!idMedico.value) {
-
-                    evento.preventDefault();
-
-                    buscarMedico.setCustomValidity(
-                        'Debes seleccionar un médico de las sugerencias.'
-                    );
-
-                    buscarMedico.reportValidity();
-
-                    return;
-                }
-
-                if (!idPaciente.value) {
-
-                    evento.preventDefault();
-
-                    buscarPaciente.setCustomValidity(
-                        'Debes seleccionar un paciente de las sugerencias.'
-                    );
-
-                    buscarPaciente.reportValidity();
-
-                }
-
-            });
+            contenedor.appendChild(opcion);
 
         });
-    </script>
+    }
 
+
+    // ==========================================
+    // BUSCAR MÉDICOS
+    // ==========================================
+
+    buscarMedico.addEventListener('input', function () {
+
+        clearTimeout(temporizadorMedico);
+
+        if (controladorMedico) {
+            controladorMedico.abort();
+        }
+
+        idMedico.value = '';
+
+        buscarMedico.setCustomValidity('');
+
+        buscarMedico.classList.remove('is-invalid', 'is-valid');
+
+        sugerenciasMedicos.replaceChildren();
+
+        const termino = buscarMedico.value.trim();
+
+        if (termino.length < 2) {
+            return;
+        }
+
+        temporizadorMedico = setTimeout(async function () {
+
+            controladorMedico = new AbortController();
+
+            try {
+
+                const respuesta = await fetch(
+                    '../../scripts/buscar_medicos.php?q=' +
+                    encodeURIComponent(termino),
+                    { signal: controladorMedico.signal }
+                );
+
+                if (!respuesta.ok) {
+                    throw new Error('Error al buscar médicos.');
+                }
+
+                const medicos = await respuesta.json();
+
+                const resultados = medicos.map(function (medico) {
+
+                    const nombreCompleto = [
+                        medico.nombre,
+                        medico.primer_apellido,
+                        medico.segundo_apellido
+                    ].filter(Boolean).join(' ');
+
+                    return {
+                        id: medico.id,
+                        texto: nombreCompleto + ' - ' + medico.especialidad
+                    };
+
+                });
+
+                mostrarSugerencias(
+                    sugerenciasMedicos,
+                    resultados,
+                    function (resultado) {
+
+                        idMedico.value = resultado.id;
+
+                        buscarMedico.value = resultado.texto;
+
+                        buscarMedico.setCustomValidity('');
+
+                        buscarMedico.classList.remove('is-invalid');
+                        buscarMedico.classList.add('is-valid');
+
+                    }
+                );
+
+            } catch (error) {
+
+                if (error.name !== 'AbortError') {
+
+                    console.error(error);
+
+                    sugerenciasMedicos.replaceChildren();
+
+                }
+
+            }
+
+        }, 300);
+
+    });
+
+
+    // ==========================================
+    // BUSCAR PACIENTES
+    // ==========================================
+
+    buscarPaciente.addEventListener('input', function () {
+
+        clearTimeout(temporizadorPaciente);
+
+        if (controladorPaciente) {
+            controladorPaciente.abort();
+        }
+
+        idPaciente.value = '';
+
+        buscarPaciente.setCustomValidity('');
+
+        buscarPaciente.classList.remove('is-invalid', 'is-valid');
+
+        sugerenciasPacientes.replaceChildren();
+
+        const termino = buscarPaciente.value.trim();
+
+        if (termino.length < 2) {
+            return;
+        }
+
+        temporizadorPaciente = setTimeout(async function () {
+
+            controladorPaciente = new AbortController();
+
+            try {
+
+                const respuesta = await fetch(
+                    '../../scripts/buscar_pacientes.php?q=' +
+                    encodeURIComponent(termino),
+                    { signal: controladorPaciente.signal }
+                );
+
+                if (!respuesta.ok) {
+                    throw new Error('Error al buscar pacientes.');
+                }
+
+                const pacientes = await respuesta.json();
+
+                const resultados = pacientes.map(function (paciente) {
+
+                    const nombreCompleto = [
+                        paciente.nombre,
+                        paciente.primer_apellido,
+                        paciente.segundo_apellido
+                    ].filter(Boolean).join(' ');
+
+                    return {
+                        id: paciente.id,
+                        texto: nombreCompleto
+                    };
+
+                });
+
+                mostrarSugerencias(
+                    sugerenciasPacientes,
+                    resultados,
+                    function (resultado) {
+
+                        idPaciente.value = resultado.id;
+
+                        buscarPaciente.value = resultado.texto;
+
+                        buscarPaciente.setCustomValidity('');
+
+                        buscarPaciente.classList.remove('is-invalid');
+                        buscarPaciente.classList.add('is-valid');
+
+                    }
+                );
+
+            } catch (error) {
+
+                if (error.name !== 'AbortError') {
+
+                    console.error(error);
+
+                    sugerenciasPacientes.replaceChildren();
+
+                }
+
+            }
+
+        }, 300);
+
+    });
+
+
+    // ==========================================
+    // VALIDACIONES DE LOS CAMPOS
+    // ==========================================
+
+    const reglas = {
+
+        Medicamento: {
+            validar: valor =>
+                valor.length > 0 &&
+                valor.length <= 100 &&
+                /^[\p{L}\s]+$/u.test(valor),
+
+            mensaje: 'El medicamento solo puede contener letras y espacios, con un máximo de 100 caracteres.'
+        },
+
+        Cantidad: {
+            validar: valor =>
+                /^[0-9]+$/.test(valor) &&
+                Number.isSafeInteger(Number(valor)) &&
+                Number(valor) > 0,
+
+            mensaje: 'La cantidad solo puede contener números enteros positivos.'
+        },
+
+        Indicaciones: {
+            validar: valor =>
+                valor.length > 0 &&
+                valor.length <= 100 &&
+                /^[\p{L}\p{N}\s]+$/u.test(valor),
+
+            mensaje: 'Las indicaciones solo pueden contener letras, números y espacios, con un máximo de 100 caracteres.'
+        }
+
+    };
+
+
+    // ==========================================
+    // FUNCIÓN PARA VALIDAR LOS CAMPOS
+    // ==========================================
+
+    function validarCampoRegla(id) {
+
+        const campo = document.getElementById(id);
+        const regla = reglas[id];
+
+        const mensaje = obtenerMensaje(campo);
+
+        const valor = campo.value.trim();
+
+        let valido = false;
+
+        if (valor === '') {
+
+            mensaje.textContent = 'Este campo es obligatorio.';
+
+        } else {
+
+            valido = regla.validar(valor);
+
+            mensaje.textContent = valido ? '' : regla.mensaje;
+
+        }
+
+        mensaje.style.display = valido ? 'none' : 'block';
+
+        campo.classList.toggle('is-invalid', !valido);
+        campo.classList.toggle('is-valid', valido);
+
+        return valido;
+    }
+
+
+    // Validar al escribir y al salir del campo
+
+    Object.keys(reglas).forEach(function (id) {
+
+        const campo = document.getElementById(id);
+
+        campo.addEventListener('input', function () {
+            validarCampoRegla(id);
+        });
+
+        campo.addEventListener('blur', function () {
+            validarCampoRegla(id);
+        });
+
+    });
+
+
+    // ==========================================
+    // VALIDAR FECHA
+    // ==========================================
+
+    const campoFecha = document.getElementById('Fecha');
+
+    function validarFecha() {
+
+        const valor = campoFecha.value;
+
+        const mensaje = obtenerMensaje(campoFecha);
+
+        let valido = false;
+
+        if (valor === '') {
+
+            mensaje.textContent = 'La fecha es obligatoria.';
+
+        } else if (valor < campoFecha.min) {
+
+            mensaje.textContent =
+                'La fecha no puede tener más de 5 años de antigüedad.';
+
+        } else if (valor > campoFecha.max) {
+
+            mensaje.textContent =
+                'No se permiten fechas futuras.';
+
+        } else {
+
+            valido = true;
+
+            mensaje.textContent = '';
+
+        }
+
+        mensaje.style.display = valido ? 'none' : 'block';
+
+        campoFecha.classList.toggle('is-invalid', !valido);
+        campoFecha.classList.toggle('is-valid', valido);
+
+        return valido;
+    }
+
+    campoFecha.addEventListener('change', validarFecha);
+    campoFecha.addEventListener('blur', validarFecha);
+
+
+    // ==========================================
+    // VALIDAR UNIDAD
+    // ==========================================
+
+    const campoUnidad = document.getElementById('Unidad');
+
+    function validarUnidad() {
+
+        const mensaje = obtenerMensaje(campoUnidad);
+
+        const valido = campoUnidad.value !== '';
+
+        mensaje.textContent = valido
+            ? ''
+            : 'Selecciona una unidad válida.';
+
+        mensaje.style.display = valido ? 'none' : 'block';
+
+        campoUnidad.classList.toggle('is-invalid', !valido);
+        campoUnidad.classList.toggle('is-valid', valido);
+
+        return valido;
+    }
+
+    campoUnidad.addEventListener('change', validarUnidad);
+
+
+    // ==========================================
+    // VALIDAR MÉDICO Y PACIENTE
+    // ==========================================
+
+    function validarSeleccion(campo, idOculto, nombre) {
+
+        const mensaje = obtenerMensaje(campo);
+
+        const valor = campo.value.trim();
+
+        let valido = false;
+
+        if (valor === '') {
+
+            mensaje.textContent = 'Este campo es obligatorio.';
+
+        } else if (idOculto.value === '') {
+
+            mensaje.textContent =
+                'Selecciona un ' + nombre + ' de las sugerencias.';
+
+        } else {
+
+            valido = true;
+
+            mensaje.textContent = '';
+
+        }
+
+        mensaje.style.display = valido ? 'none' : 'block';
+
+        campo.classList.toggle('is-invalid', !valido);
+        campo.classList.toggle('is-valid', valido);
+
+        return valido;
+    }
+
+
+    // ==========================================
+    // VALIDAR TODO ANTES DE ENVIAR
+    // ==========================================
+
+    formulario.addEventListener('submit', function (evento) {
+
+        let formularioValido = true;
+
+        // Validar médico
+        if (!validarSeleccion(buscarMedico, idMedico, 'médico')) {
+            formularioValido = false;
+        }
+
+        // Validar paciente
+        if (!validarSeleccion(buscarPaciente, idPaciente, 'paciente')) {
+            formularioValido = false;
+        }
+
+        // Validar medicamento, cantidad e indicaciones
+        Object.keys(reglas).forEach(function (id) {
+
+            if (!validarCampoRegla(id)) {
+                formularioValido = false;
+            }
+
+        });
+
+        // Validar fecha
+        if (!validarFecha()) {
+            formularioValido = false;
+        }
+
+        // Validar unidad
+        if (!validarUnidad()) {
+            formularioValido = false;
+        }
+
+        if (!formularioValido) {
+
+            evento.preventDefault();
+
+        }
+
+    });
+
+});
+
+
+    </script>
 
 </body>
 </html>
