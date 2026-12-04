@@ -79,6 +79,26 @@ $primerAp = $datosPaciente['Primer_Ape'] ?? $paciente->getPrimerApe();
 $segundoApe = $datosPaciente['Segundo_Ape'] ?? $paciente->getSegundoApe();
 $edad = $datosPaciente['Edad'] ?? $paciente->getEdad();
 $idMedico = $datosPaciente['id_Medico_Cabecera'] ?? $paciente->getIdMedicoCabecera();
+
+// Obtener el nombre del médico actualmente asignado
+$nombreMedicoActual = '';
+
+foreach ($medicos as $medicoItem) {
+
+    if ((string)$medicoItem->getIdMedico() === (string)$idMedico) {
+
+        $nombreMedicoActual = trim(
+            $medicoItem->getNombre() . ' ' .
+            $medicoItem->getPrimerAp() . ' ' .
+            $medicoItem->getSegundoApe()
+        );
+
+        break;
+    }
+}
+
+
+
 $calle = $datosPaciente['Calle'] ?? $paciente->getCalle();
 $numero = $datosPaciente['Numero'] ?? $paciente->getNumero();
 $colonia = $datosPaciente['Colonia'] ?? $paciente->getColonia();
@@ -260,16 +280,12 @@ $codigoPostal = $datosPaciente['Codigo_Postal'] ?? $paciente->getCodigoPostal();
                                         class="form-control"
                                         id="SSN"
                                         name="SSN"
-                                        maxlength="11"
-                                        minlength="11"
-                                        pattern="[0-9]{11}"
-                                        placeholder="Ej. 12345678901"
-                                        required
                                         value="<?= htmlspecialchars((string)$ssn, ENT_QUOTES, 'UTF-8') ?>"
+                                        readonly
                                     >
 
                                     <small class="form-text">
-                                        Ingresa los 11 dígitos del identificador.
+                                        SSN no editable. Si necesitas cambiarlo, contacta al administrador.
                                     </small>
 
                                 </div>
@@ -369,43 +385,40 @@ $codigoPostal = $datosPaciente['Codigo_Postal'] ?? $paciente->getCodigoPostal();
 
                                 <div class="col-md-6">
 
-                                    <label for="id_Medico_Cabecera" class="form-label">
+                                    <label for="buscar_medico" class="form-label">
                                         Médico de cabecera
                                     </label>
 
-                                    <select
-                                        class="form-select"
-                                        id="id_Medico_Cabecera"
-                                        name="id_Medico_Cabecera"
-                                    >
+                                    <div class="position-relative">
 
-                                        <option value="">
-                                            Sin médico asignado
-                                        </option>
+                                        <input
+                                            type="text"
+                                            class="form-control"
+                                            id="buscar_medico"
+                                            placeholder="Escribe el nombre o apellido del médico..."
+                                            autocomplete="off"
+                                            value="<?= htmlspecialchars($nombreMedicoActual, ENT_QUOTES, 'UTF-8') ?>"
+                                        >
 
-                                        <?php foreach ($medicos as $medicoItem): ?>
+                                        <!-- ID del médico seleccionado -->
+                                        <input
+                                            type="hidden"
+                                            name="id_Medico_Cabecera"
+                                            id="id_Medico_Cabecera"
+                                            value="<?= htmlspecialchars((string)($idMedico ?? ''), ENT_QUOTES, 'UTF-8') ?>"
+                                        >
 
-                                            <?php
-                                            $idMedicoItem = $medicoItem->getIdMedico();
+                                        <!-- Sugerencias -->
+                                        <div
+                                            id="resultados_medicos"
+                                            class="list-group position-absolute w-100 shadow"
+                                            style="z-index: 1050; display: none;"
+                                        ></div>
 
-                                            $nombreMedico = $medicoItem->getNombre() . ' ' .
-                                                            $medicoItem->getPrimerAp() . ' ' .
-                                                            $medicoItem->getSegundoApe();
-                                            ?>
-
-                                            <option
-                                                value="<?= htmlspecialchars((string)$idMedicoItem, ENT_QUOTES, 'UTF-8') ?>"
-                                                <?= ((string)$idMedico === (string)$idMedicoItem) ? 'selected' : '' ?>
-                                            >
-                                                <?= htmlspecialchars(trim($nombreMedico), ENT_QUOTES, 'UTF-8') ?>
-                                            </option>
-
-                                        <?php endforeach; ?>
-
-                                    </select>
+                                    </div>
 
                                     <small class="form-text">
-                                        Puedes seleccionar un médico o dejarlo sin asignar.
+                                        Escribe al menos 2 caracteres para buscar. Puedes dejarlo vacío.
                                     </small>
 
                                 </div>
@@ -533,6 +546,315 @@ $codigoPostal = $datosPaciente['Codigo_Postal'] ?? $paciente->getCodigoPostal();
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+
+        document.addEventListener('DOMContentLoaded', function () {
+
+            const buscador = document.getElementById('buscar_medico');
+            const campoId = document.getElementById('id_Medico_Cabecera');
+            const resultados = document.getElementById('resultados_medicos');
+
+            let temporizador = null;
+            let peticion = null;
+
+            buscador.addEventListener('input', function () {
+
+                const termino = buscador.value.trim();
+
+                // El texto cambió, por lo tanto se elimina la selección anterior
+                campoId.value = '';
+
+                clearTimeout(temporizador);
+
+                if (peticion) {
+                    peticion.abort();
+                }
+
+                resultados.innerHTML = '';
+                resultados.style.display = 'none';
+
+                if (termino.length < 2) {
+                    return;
+                }
+
+                temporizador = setTimeout(async function () {
+
+                    try {
+
+                        peticion = new AbortController();
+
+                        const respuesta = await fetch(
+                            '../../scripts/buscar_medicos.php?q=' +
+                            encodeURIComponent(termino),
+                            { signal: peticion.signal }
+                        );
+
+                        if (!respuesta.ok) {
+                            throw new Error('Error al buscar médicos.');
+                        }
+
+                        const medicos = await respuesta.json();
+
+                        resultados.innerHTML = '';
+
+                        if (medicos.length === 0) {
+
+                            resultados.innerHTML = `
+                                <div class="list-group-item text-muted">
+                                    No se encontraron médicos.
+                                </div>
+                            `;
+
+                        } else {
+
+                            medicos.forEach(function (medico) {
+
+                                const opcion = document.createElement('button');
+
+                                opcion.type = 'button';
+                                opcion.className =
+                                    'list-group-item list-group-item-action';
+
+                                // Nombre completo
+                                const nombreCompleto = [
+                                    medico.nombre,
+                                    medico.primer_apellido,
+                                    medico.segundo_apellido
+                                ].filter(Boolean).join(' ');
+
+                                const nombre = document.createElement('strong');
+                                nombre.textContent = nombreCompleto;
+
+                                const especialidad = document.createElement('small');
+                                especialidad.className = 'd-block text-muted';
+                                especialidad.textContent = medico.especialidad;
+
+                                opcion.appendChild(nombre);
+                                opcion.appendChild(especialidad);
+
+                                // Seleccionar médico
+                                opcion.addEventListener('click', function () {
+
+                                    buscador.value = nombreCompleto;
+                                    campoId.value = medico.id;
+
+                                    resultados.innerHTML = '';
+                                    resultados.style.display = 'none';
+
+                                    buscador.classList.remove('is-invalid');
+
+                                });
+
+                                resultados.appendChild(opcion);
+
+                            });
+
+                        }
+
+                        resultados.style.display = 'block';
+
+                    } catch (error) {
+
+                        if (error.name !== 'AbortError') {
+                            console.error(error);
+                        }
+
+                    }
+
+                }, 300);
+
+            });
+
+
+            // Cerrar sugerencias al hacer clic fuera
+            document.addEventListener('click', function (evento) {
+
+                if (
+                    !buscador.contains(evento.target) &&
+                    !resultados.contains(evento.target)
+                ) {
+                    resultados.style.display = 'none';
+                }
+
+            });
+
+        });
+
+
+        document.addEventListener('DOMContentLoaded', function () {
+
+            const formulario = document.querySelector('form');
+
+            // Validaciones y mensajes de cada campo
+            const reglas = {
+
+                Nombre: {
+                    expresion: /^[\p{L}\s]+$/u,
+                    mensaje: 'El nombre solo debe contener letras y espacios. No escribas números ni caracteres especiales.'
+                },
+
+                Primer_Ape: {
+                    expresion: /^[\p{L}\s]+$/u,
+                    mensaje: 'El primer apellido solo debe contener letras y espacios.'
+                },
+
+                Segundo_Ape: {
+                    expresion: /^[\p{L}\s]+$/u,
+                    mensaje: 'El segundo apellido solo debe contener letras y espacios.'
+                },
+
+                Edad: {
+                    validar: valor => {
+                        const edad = Number(valor);
+
+                        return valor !== '' &&
+                            Number.isInteger(edad) &&
+                            edad >= 1 &&
+                            edad <= 120;
+                    },
+                    mensaje: 'La edad debe ser un número entero entre 1 y 120.'
+                },
+
+                Calle: {
+                    expresion: /^[\p{L}\s]+$/u,
+                    mensaje: 'La calle debe contener letras y espacios. No se permiten números ni caracteres especiales.'
+                },
+
+                Numero: {
+                    expresion: /^[0-9]+(?:-[a-zA-Z0-9]+| [a-zA-Z]+)?$/,
+                    mensaje: 'Formato incorrecto. Ejemplos: 14-A o 205 Bis.'
+                },
+
+                Colonia: {
+                    expresion: /^[\p{L}\s.]+$/u,
+                    mensaje: 'La colonia solo permite letras, espacios y puntos.'
+                },
+
+                Codigo_Postal: {
+                    expresion: /^[0-9]{5}$/,
+                    mensaje: 'El código postal debe contener exactamente 5 números.'
+                }
+
+            };
+
+
+            // Crear mensaje debajo de cada campo
+            function obtenerMensaje(campo) {
+
+                let mensaje = campo.parentElement.querySelector(
+                    '.mensaje-validacion'
+                );
+
+                if (!mensaje) {
+
+                    mensaje = document.createElement('small');
+
+                    mensaje.className =
+                        'mensaje-validacion text-danger d-block mt-1';
+
+                    mensaje.style.display = 'none';
+
+                    campo.insertAdjacentElement('afterend', mensaje);
+                }
+
+                return mensaje;
+            }
+
+
+            // Validar individualmente un campo
+            function validarCampo(id) {
+
+                const campo = document.getElementById(id);
+                const regla = reglas[id];
+
+                const mensaje = obtenerMensaje(campo);
+                const valor = campo.value.trim();
+
+                let valido = false;
+
+                if (valor === '') {
+
+                    mensaje.textContent = 'Este campo es obligatorio.';
+
+                } else if (regla.validar) {
+
+                    valido = regla.validar(valor);
+
+                    mensaje.textContent = valido ? '' : regla.mensaje;
+
+                } else {
+
+                    valido = regla.expresion.test(valor);
+
+                    mensaje.textContent = valido ? '' : regla.mensaje;
+                }
+
+                mensaje.style.display = valido ? 'none' : 'block';
+
+                campo.classList.toggle('is-invalid', !valido);
+                campo.classList.toggle('is-valid', valido);
+
+                return valido;
+            }
+
+
+            // Validar mientras escribe y cuando sale del campo
+            Object.keys(reglas).forEach(function (id) {
+
+                const campo = document.getElementById(id);
+
+                campo.addEventListener('input', function () {
+                    validarCampo(id);
+                });
+
+                campo.addEventListener('blur', function () {
+                    validarCampo(id);
+                });
+
+            });
+
+
+            // Validar todos los campos antes de enviar
+           formulario.addEventListener('submit', function (evento) {
+
+            let formularioValido = true;
+
+            Object.keys(reglas).forEach(function (id) {
+
+                if (!validarCampo(id)) {
+                    formularioValido = false;
+                }
+
+            });
+
+            // Validar médico de cabecera (opcional)
+            const buscadorMedico = document.getElementById('buscar_medico');
+            const idMedico = document.getElementById('id_Medico_Cabecera');
+
+            if (buscadorMedico.value.trim() !== '' && !idMedico.value) {
+
+                const mensaje = obtenerMensaje(buscadorMedico);
+
+                mensaje.textContent =
+                    'Selecciona un médico de las sugerencias o deja el campo vacío.';
+
+                mensaje.style.display = 'block';
+
+                buscadorMedico.classList.add('is-invalid');
+
+                formularioValido = false;
+            }
+
+            if (!formularioValido) {
+                evento.preventDefault();
+            }
+
+        });
+
+});
+
+</script>
 
 </body>
 </html>

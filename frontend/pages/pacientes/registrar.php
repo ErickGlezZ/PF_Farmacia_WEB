@@ -342,7 +342,7 @@ unset($_SESSION['datos_paciente']);
                                     </label>
 
                                     <input type="text" class="form-control" id="Numero" name="Numero" maxlength="10"
-                                        placeholder="Número exterior" required
+                                        placeholder="Ej 12-A" required
                                         value="<?= htmlspecialchars($datosPaciente['Numero'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
 
                                 </div>
@@ -580,6 +580,174 @@ unset($_SESSION['datos_paciente']);
             });
 
         });
+
+
+        
+    document.addEventListener('DOMContentLoaded', function () {
+
+        const formulario = document.querySelector('form');
+
+        // Validaciones y mensajes de cada campo
+        const reglas = {
+            SSN: {
+                expresion: /^[0-9]{3}-[0-9]{3}-[0-9]{3}$/,
+                mensaje: 'El SSN debe contener 9 números con el formato XXX-XXX-XXX.'
+            },
+
+            Nombre: {
+                expresion: /^[\p{L}\s]+$/u,
+                mensaje: 'El nombre solo debe contener letras y espacios. No escribas números ni caracteres especiales.'
+            },
+
+            Primer_Ape: {
+                expresion: /^[\p{L}\s]+$/u,
+                mensaje: 'El primer apellido solo debe contener letras y espacios.'
+            },
+
+            Segundo_Ape: {
+                expresion: /^[\p{L}\s]+$/u,
+                mensaje: 'El segundo apellido solo debe contener letras y espacios.'
+            },
+
+            Edad: {
+                validar: valor => {
+                    const edad = Number(valor);
+                    return valor !== '' &&
+                        Number.isInteger(edad) &&
+                        edad >= 1 &&
+                        edad <= 120;
+                },
+                mensaje: 'La edad debe ser un número entero entre 1 y 120.'
+            },
+
+            Calle: {
+                expresion: /^[\p{L}\s]+$/u,
+                mensaje: 'La calle debe de tener letras y espacios. No se permiten números ni caracteres especiales.'
+            },
+
+            Numero: {
+                expresion: /^[0-9]+(?:-[a-zA-Z0-9]+| [a-zA-Z]+)?$/,
+                mensaje: 'Formato incorrecto. Ejemplos: 14-A o 205 Bis.'
+            },
+            
+
+            Colonia: {
+                expresion: /^[\p{L}\s.]+$/u,
+                mensaje: 'La colonia solo permite letras, espacios y puntos.'
+            },
+
+            Codigo_Postal: {
+                expresion: /^[0-9]{5}$/,
+                mensaje: 'El código postal debe contener exactamente 5 números.'
+            }
+        };
+
+        // Crear un mensaje debajo de cada campo
+        function obtenerMensaje(campo) {
+
+            let mensaje = campo.parentElement.querySelector(
+                '.mensaje-validacion'
+            );
+
+            if (!mensaje) {
+                mensaje = document.createElement('small');
+                mensaje.className = 'mensaje-validacion text-danger d-block mt-1';
+                mensaje.style.display = 'none';
+
+                campo.insertAdjacentElement('afterend', mensaje);
+            }
+
+            return mensaje;
+        }
+
+        // Validar individualmente un campo
+        function validarCampo(id) {
+
+            const campo = document.getElementById(id);
+            const regla = reglas[id];
+            const mensaje = obtenerMensaje(campo);
+            const valor = campo.value.trim();
+
+            let valido = false;
+
+            if (valor === '') {
+
+                mensaje.textContent = 'Este campo es obligatorio.';
+
+            } else if (regla.validar) {
+
+                valido = regla.validar(valor);
+
+                mensaje.textContent = valido ? '' : regla.mensaje;
+
+            } else {
+
+                valido = regla.expresion.test(valor);
+
+                mensaje.textContent = valido ? '' : regla.mensaje;
+            }
+
+            mensaje.style.display = valido ? 'none' : 'block';
+
+            campo.classList.toggle('is-invalid', !valido);
+            campo.classList.toggle('is-valid', valido);
+
+            return valido;
+        }
+
+        // Validar mientras escribe y cuando sale del campo
+        Object.keys(reglas).forEach(function (id) {
+
+            const campo = document.getElementById(id);
+
+            campo.addEventListener('input', function () {
+                validarCampo(id);
+            });
+
+            campo.addEventListener('blur', function () {
+                validarCampo(id);
+            });
+
+        });
+
+        // Validar todos los campos antes de enviar
+        formulario.addEventListener('submit', function (evento) {
+
+            let formularioValido = true;
+
+            Object.keys(reglas).forEach(function (id) {
+
+                if (!validarCampo(id)) {
+                    formularioValido = false;
+                }
+
+            });
+
+            // Validar médico de cabecera, que es opcional
+            const buscadorMedico = document.getElementById('buscar_medico');
+            const idMedico = document.getElementById('id_Medico_Cabecera');
+
+            if (buscadorMedico.value.trim() !== '' && !idMedico.value) {
+
+                const mensaje = obtenerMensaje(buscadorMedico);
+
+                mensaje.textContent = 'Selecciona un médico de las sugerencias o deja el campo vacío.';
+                mensaje.style.display = 'block';
+
+                buscadorMedico.classList.add('is-invalid');
+
+                formularioValido = false;
+
+            }
+
+            if (!formularioValido) {
+                evento.preventDefault();
+            }
+
+        });
+
+    });
+
 
 
     </script>
