@@ -15,4 +15,8 @@ interface PacienteRepositoryInterface {
     public function eliminar($id);
 
     public function buscarPorFiltros($filtros);
+
+    // Buscar pacientes por nombre o apellidos
+    public function buscarPorNombre($termino);
+
 }

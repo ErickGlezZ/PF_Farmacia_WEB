@@ -176,6 +176,40 @@ class PacienteDAO implements PacienteRepositoryInterface {
         return $pacientes;
     }
 
+
+    // Buscar pacientes por nombre o apellidos
+    public function buscarPorNombre($termino) {
+
+        $sql = "SELECT *
+                FROM pacientes
+                WHERE Nombre LIKE :nombre
+                   OR Primer_Ape LIKE :primer_ap
+                   OR Segundo_Ape LIKE :segundo_ape
+                ORDER BY Nombre ASC
+                LIMIT 10";
+
+        $busqueda = '%' . $termino . '%';
+
+        $consulta = $this->conexion->prepare($sql);
+
+        $consulta->execute([
+            ':nombre' => $busqueda,
+            ':primer_ap' => $busqueda,
+            ':segundo_ape' => $busqueda
+        ]);
+
+        $filas = $consulta->fetchAll();
+
+        $pacientes = [];
+
+        foreach ($filas as $fila) {
+            $pacientes[] = $this->crearObjetoPaciente($fila);
+        }
+
+        return $pacientes;
+    }
+
+
     // Convertir registro de la BD en objeto Paciente
     private function crearObjetoPaciente($fila) {
 

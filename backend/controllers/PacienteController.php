@@ -75,4 +75,9 @@ class PacienteController {
     public function filtrar($filtros) {
         return $this->pacienteService->filtrarPacientes($filtros);
     }
+
+    // Buscar pacientes por nombre o apellidos
+    public function buscarPorNombre($termino) {
+        return $this->pacienteService->buscarPorNombre($termino);
+    }
 }

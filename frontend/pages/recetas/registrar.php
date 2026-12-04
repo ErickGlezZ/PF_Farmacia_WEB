@@ -19,11 +19,13 @@ $datosReceta = $_SESSION['datos_receta'] ?? [];
 // Limpiar datos guardados en sesión
 unset($_SESSION['datos_receta']);
 
-// Obtener médicos y pacientes registrados
+// Crear la fachada
 $farmacia = new FarmaciaFacade();
 
-$medicos = $farmacia->listarMedicos();
-$pacientes = $farmacia->listarPacientes();
+// Recuperar médico y paciente anteriores, si existen
+$medicoAnterior = !empty($datosReceta['id_Medico']) ? $farmacia->consultarMedico($datosReceta['id_Medico']) : null;
+
+$pacienteAnterior = !empty($datosReceta['id_Paciente']) ? $farmacia->consultarPaciente($datosReceta['id_Paciente']) : null;
 
 ?>
 
@@ -189,83 +191,99 @@ $pacientes = $farmacia->listarPacientes();
 
                             <div class="row g-3">
 
+                                
                                 <div class="col-md-6">
-
-                                    <label for="id_Medico" class="form-label">
+                                    <label for="buscar_medico" class="form-label">
                                         Médico *
                                     </label>
 
-                                    <select
-                                        class="form-select"
-                                        id="id_Medico"
-                                        name="id_Medico"
+                                    <input
+                                        type="text"
+                                        class="form-control"
+                                        id="buscar_medico"
+                                        placeholder="Escribe el nombre o apellido del médico"
+                                        autocomplete="off"
                                         required
+                                        value="<?= $medicoAnterior
+                                            ? htmlspecialchars(
+                                                $medicoAnterior->getNombre() . ' ' .
+                                                $medicoAnterior->getPrimerAp() . ' ' .
+                                                $medicoAnterior->getSegundoApe() . ' - ' .
+                                                $medicoAnterior->getEspecialidad(),
+                                                ENT_QUOTES,
+                                                'UTF-8'
+                                            )
+                                            : '' ?>"
                                     >
 
-                                        <option value="">
-                                            Selecciona un médico
-                                        </option>
+                                    <input
+                                        type="hidden"
+                                        id="id_Medico"
+                                        name="id_Medico"
+                                        value="<?= htmlspecialchars(
+                                            (string)($datosReceta['id_Medico'] ?? ''),
+                                            ENT_QUOTES,
+                                            'UTF-8'
+                                        ) ?>"
+                                    >
 
-                                        <?php foreach ($medicos as $medico): ?>
+                                    <div
+                                        id="sugerencias_medicos"
+                                        class="list-group mt-1"
+                                    ></div>
 
-                                            <option
-                                                value="<?= htmlspecialchars((string)$medico->getIdMedico(), ENT_QUOTES, 'UTF-8') ?>"
-                                                <?= (($datosReceta['id_Medico'] ?? '') == $medico->getIdMedico()) ? 'selected' : '' ?>
-                                            >
-                                                <?= htmlspecialchars(
-                                                    $medico->getNombre() . ' ' .
-                                                    $medico->getPrimerAp() . ' ' .
-                                                    $medico->getSegundoApe(),
-                                                    ENT_QUOTES,
-                                                    'UTF-8'
-                                                ) ?>
-                                                - <?= htmlspecialchars($medico->getEspecialidad(), ENT_QUOTES, 'UTF-8') ?>
-                                            </option>
-
-                                        <?php endforeach; ?>
-
-                                    </select>
-
+                                    <small class="text-muted">
+                                        Escribe al menos 2 caracteres para buscar un médico.
+                                    </small>
                                 </div>
 
 
-                                <div class="col-md-6">
 
-                                    <label for="id_Paciente" class="form-label">
+                                
+                                <div class="col-md-6">
+                                    <label for="buscar_paciente" class="form-label">
                                         Paciente *
                                     </label>
 
-                                    <select
-                                        class="form-select"
-                                        id="id_Paciente"
-                                        name="id_Paciente"
+                                    <input
+                                        type="text"
+                                        class="form-control"
+                                        id="buscar_paciente"
+                                        placeholder="Escribe el nombre o apellido del paciente"
+                                        autocomplete="off"
                                         required
+                                        value="<?= $pacienteAnterior
+                                            ? htmlspecialchars(
+                                                $pacienteAnterior->getNombre() . ' ' .
+                                                $pacienteAnterior->getPrimerApe() . ' ' .
+                                                $pacienteAnterior->getSegundoApe(),
+                                                ENT_QUOTES,
+                                                'UTF-8'
+                                            )
+                                            : '' ?>"
                                     >
 
-                                        <option value="">
-                                            Selecciona un paciente
-                                        </option>
+                                    <input
+                                        type="hidden"
+                                        id="id_Paciente"
+                                        name="id_Paciente"
+                                        value="<?= htmlspecialchars(
+                                            (string)($datosReceta['id_Paciente'] ?? ''),
+                                            ENT_QUOTES,
+                                            'UTF-8'
+                                        ) ?>"
+                                    >
 
-                                        <?php foreach ($pacientes as $paciente): ?>
+                                    <div
+                                        id="sugerencias_pacientes"
+                                        class="list-group mt-1"
+                                    ></div>
 
-                                            <option
-                                                value="<?= htmlspecialchars((string)$paciente->getIdPaciente(), ENT_QUOTES, 'UTF-8') ?>"
-                                                <?= (($datosReceta['id_Paciente'] ?? '') == $paciente->getIdPaciente()) ? 'selected' : '' ?>
-                                            >
-                                                <?= htmlspecialchars(
-                                                    $paciente->getNombre() . ' ' .
-                                                    $paciente->getPrimerApe() . ' ' .
-                                                    $paciente->getSegundoApe(),
-                                                    ENT_QUOTES,
-                                                    'UTF-8'
-                                                ) ?>
-                                            </option>
-
-                                        <?php endforeach; ?>
-
-                                    </select>
-
+                                    <small class="text-muted">
+                                        Escribe al menos 2 caracteres para buscar un paciente.
+                                    </small>
                                 </div>
+
 
                             </div>
 
@@ -452,6 +470,261 @@ $pacientes = $farmacia->listarPacientes();
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+
+            // ==========================================
+            // ELEMENTOS DEL FORMULARIO
+            // ==========================================
+
+            const buscarMedico = document.getElementById('buscar_medico');
+            const idMedico = document.getElementById('id_Medico');
+            const sugerenciasMedicos = document.getElementById('sugerencias_medicos');
+
+            const buscarPaciente = document.getElementById('buscar_paciente');
+            const idPaciente = document.getElementById('id_Paciente');
+            const sugerenciasPacientes = document.getElementById('sugerencias_pacientes');
+
+            const formulario = document.querySelector('form');
+
+            // Temporizadores independientes para cada búsqueda
+            let temporizadorMedico;
+            let temporizadorPaciente;
+
+            // Controlar solicitudes anteriores
+            let controladorMedico;
+            let controladorPaciente;
+
+
+            // ==========================================
+            // FUNCIÓN PARA MOSTRAR SUGERENCIAS
+            // ==========================================
+
+            function mostrarSugerencias(contenedor, resultados, seleccionar) {
+
+                contenedor.replaceChildren();
+
+                if (resultados.length === 0) {
+                    const mensaje = document.createElement('div');
+                    mensaje.className = 'list-group-item text-muted';
+                    mensaje.textContent = 'No se encontraron resultados.';
+                    contenedor.appendChild(mensaje);
+                    return;
+                }
+
+                resultados.forEach(function (resultado) {
+
+                    const opcion = document.createElement('button');
+
+                    opcion.type = 'button';
+                    opcion.className = 'list-group-item list-group-item-action';
+
+                    opcion.textContent = resultado.texto;
+
+                    opcion.addEventListener('click', function () {
+                        seleccionar(resultado);
+                        contenedor.replaceChildren();
+                    });
+
+                    contenedor.appendChild(opcion);
+                });
+            }
+
+
+            // ==========================================
+            // BUSCAR MÉDICOS
+            // ==========================================
+
+            buscarMedico.addEventListener('input', function () {
+
+                clearTimeout(temporizadorMedico);
+
+                // Si cambia el texto, se invalida la selección anterior
+                idMedico.value = '';
+                buscarMedico.setCustomValidity('');
+                sugerenciasMedicos.replaceChildren();
+
+                const termino = buscarMedico.value.trim();
+
+                if (termino.length < 2) {
+                    return;
+                }
+
+                temporizadorMedico = setTimeout(async function () {
+
+                    if (controladorMedico) {
+                        controladorMedico.abort();
+                    }
+
+                    controladorMedico = new AbortController();
+
+                    try {
+
+                        const respuesta = await fetch(
+                            '../../scripts/buscar_medicos.php?q=' + encodeURIComponent(termino),
+                            { signal: controladorMedico.signal }
+                        );
+
+                        if (!respuesta.ok) {
+                            throw new Error('Error al buscar médicos.');
+                        }
+
+                        const medicos = await respuesta.json();
+
+                        const resultados = medicos.map(function (medico) {
+
+                            const nombreCompleto = [
+                                medico.nombre,
+                                medico.primer_apellido,
+                                medico.segundo_apellido
+                            ].filter(Boolean).join(' ');
+
+                            return {
+                                id: medico.id,
+                                texto: nombreCompleto + ' - ' + medico.especialidad
+                            };
+                        });
+
+                        mostrarSugerencias(
+                            sugerenciasMedicos,
+                            resultados,
+                            function (resultado) {
+                                idMedico.value = resultado.id;
+                                buscarMedico.value = resultado.texto;
+                                buscarMedico.setCustomValidity('');
+                            }
+                        );
+
+                    } catch (error) {
+
+                        if (error.name !== 'AbortError') {
+                            console.error(error);
+                            sugerenciasMedicos.replaceChildren();
+                        }
+
+                    }
+
+                }, 300);
+
+            });
+
+
+            // ==========================================
+            // BUSCAR PACIENTES
+            // ==========================================
+
+            buscarPaciente.addEventListener('input', function () {
+
+                clearTimeout(temporizadorPaciente);
+
+                // Si cambia el texto, se invalida la selección anterior
+                idPaciente.value = '';
+                buscarPaciente.setCustomValidity('');
+                sugerenciasPacientes.replaceChildren();
+
+                const termino = buscarPaciente.value.trim();
+
+                if (termino.length < 2) {
+                    return;
+                }
+
+                temporizadorPaciente = setTimeout(async function () {
+
+                    if (controladorPaciente) {
+                        controladorPaciente.abort();
+                    }
+
+                    controladorPaciente = new AbortController();
+
+                    try {
+
+                        const respuesta = await fetch(
+                            '../../scripts/buscar_pacientes.php?q=' + encodeURIComponent(termino),
+                            { signal: controladorPaciente.signal }
+                        );
+
+                        if (!respuesta.ok) {
+                            throw new Error('Error al buscar pacientes.');
+                        }
+
+                        const pacientes = await respuesta.json();
+
+                        const resultados = pacientes.map(function (paciente) {
+
+                            const nombreCompleto = [
+                                paciente.nombre,
+                                paciente.primer_apellido,
+                                paciente.segundo_apellido
+                            ].filter(Boolean).join(' ');
+
+                            return {
+                                id: paciente.id,
+                                texto: nombreCompleto
+                            };
+                        });
+
+                        mostrarSugerencias(
+                            sugerenciasPacientes,
+                            resultados,
+                            function (resultado) {
+                                idPaciente.value = resultado.id;
+                                buscarPaciente.value = resultado.texto;
+                                buscarPaciente.setCustomValidity('');
+                            }
+                        );
+
+                    } catch (error) {
+
+                        if (error.name !== 'AbortError') {
+                            console.error(error);
+                            sugerenciasPacientes.replaceChildren();
+                        }
+
+                    }
+
+                }, 300);
+
+            });
+
+
+            // ==========================================
+            // VALIDAR SELECCIONES ANTES DE REGISTRAR
+            // ==========================================
+
+            formulario.addEventListener('submit', function (evento) {
+
+                if (!idMedico.value) {
+
+                    evento.preventDefault();
+
+                    buscarMedico.setCustomValidity(
+                        'Debes seleccionar un médico de las sugerencias.'
+                    );
+
+                    buscarMedico.reportValidity();
+
+                    return;
+                }
+
+                if (!idPaciente.value) {
+
+                    evento.preventDefault();
+
+                    buscarPaciente.setCustomValidity(
+                        'Debes seleccionar un paciente de las sugerencias.'
+                    );
+
+                    buscarPaciente.reportValidity();
+
+                }
+
+            });
+
+        });
+    </script>
+
 
 </body>
 </html>

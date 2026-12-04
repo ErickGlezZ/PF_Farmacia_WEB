@@ -67,6 +67,23 @@ class PacienteService {
         return $this->pacienteRepository->buscarPorFiltros($filtros);
     }
 
+    // Buscar pacientes por nombre o apellidos
+    public function buscarPorNombre($termino) {
+
+        if (!is_string($termino)) {
+            return [];
+        }
+
+        $termino = trim($termino);
+
+        // Se requieren al menos 2 caracteres
+        if (strlen($termino) < 2) {
+            return [];
+        }
+
+        return $this->pacienteRepository->buscarPorNombre($termino);
+    }
+
     // Validar información del paciente
     private function validarPaciente(Paciente $paciente) {
 

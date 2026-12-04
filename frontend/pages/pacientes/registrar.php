@@ -478,9 +478,18 @@ unset($_SESSION['datos_paciente']);
                                 opcion.type = 'button';
                                 opcion.className = 'list-group-item list-group-item-action';
 
-                                const nombre = document.createElement('strong');
-                                nombre.textContent = medico.nombre;
+                                // Construir el nombre completo del médico
+                                const nombreCompleto = [
+                                    medico.nombre,
+                                    medico.primer_apellido,
+                                    medico.segundo_apellido
+                                ].filter(Boolean).join(' ');
 
+                                // Mostrar nombre completo
+                                const nombre = document.createElement('strong');
+                                nombre.textContent = nombreCompleto;
+
+                                // Mostrar especialidad
                                 const especialidad = document.createElement('small');
                                 especialidad.className = 'd-block text-muted';
                                 especialidad.textContent = medico.especialidad;

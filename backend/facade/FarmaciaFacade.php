@@ -128,6 +128,11 @@ class FarmaciaFacade {
         return $this->pacienteController->filtrar($filtros);
     }
 
+    // Buscar pacientes por nombre o apellidos
+    public function buscarPacientesPorNombre($termino) {
+        return $this->pacienteController->buscarPorNombre($termino);
+    }
+
     // =====================================
     // MÉTODOS DEL MÓDULO DE RECETAS
     // =====================================
