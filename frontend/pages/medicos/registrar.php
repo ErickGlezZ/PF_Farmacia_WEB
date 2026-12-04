@@ -407,38 +407,219 @@ unset($_SESSION['datos_medico']);
 
     <script>
 
-        document.addEventListener('DOMContentLoaded', function () {
+        
+document.addEventListener('DOMContentLoaded', function () {
 
-            const campoSSN = document.getElementById('SSN');
+    const formulario = document.querySelector('form');
 
-            if (!campoSSN) {
-                return;
+    const campoSSN = document.getElementById('SSN');
+
+    const campoExperiencia = document.getElementById('Años_Experiencia');
+
+    campoExperiencia.addEventListener('input', function () {
+
+        // Permitir solamente 2 dígitos
+        if (campoExperiencia.value.length > 2) {
+            campoExperiencia.value = campoExperiencia.value.slice(0, 2);
+        }
+
+    });
+
+    // ==========================================
+    // FORMATO AUTOMÁTICO DEL SSN
+    // ==========================================
+
+    campoSSN.addEventListener('input', function () {
+
+        // Obtener únicamente los números
+        let numeros = campoSSN.value.replace(/\D/g, '');
+
+        // Permitir solamente 9 dígitos
+        numeros = numeros.substring(0, 9);
+
+        // Aplicar formato XXX-XXX-XXX
+        let formato = numeros;
+
+        if (numeros.length > 6) {
+            formato = numeros.substring(0, 3) + '-' +
+                      numeros.substring(3, 6) + '-' +
+                      numeros.substring(6);
+        } else if (numeros.length > 3) {
+            formato = numeros.substring(0, 3) + '-' +
+                      numeros.substring(3);
+        }
+
+        campoSSN.value = formato;
+
+    });
+
+
+    // ==========================================
+    // REGLAS DE VALIDACIÓN
+    // ==========================================
+
+    const reglas = {
+
+        SSN: {
+            expresion: /^[0-9]{3}-[0-9]{3}-[0-9]{3}$/,
+            mensaje: 'El SSN debe contener 9 números con el formato XXX-XXX-XXX.'
+        },
+
+        Nombre: {
+            expresion: /^[\p{L}\s]+$/u,
+            mensaje: 'El nombre solo debe contener letras y espacios.'
+        },
+
+        Primer_Ap: {
+            expresion: /^[\p{L}\s]+$/u,
+            mensaje: 'El primer apellido solo debe contener letras y espacios.'
+        },
+
+        Segundo_Ape: {
+            expresion: /^[\p{L}\s]+$/u,
+            mensaje: 'El segundo apellido solo debe contener letras y espacios.'
+        },
+
+        Especialidad: {
+            validar: valor => valor !== '',
+            mensaje: 'Selecciona una especialidad.'
+        },
+
+        'Años_Experiencia': {
+            validar: valor => {
+                const experiencia = Number(valor);
+
+                return valor !== '' &&
+                    Number.isInteger(experiencia) &&
+                    experiencia >= 1 &&
+                    experiencia <= 80;
+            },
+            mensaje: 'Los años de experiencia deben ser un número entero entre 1 y 80.'
+        }
+
+    };
+
+
+    // ==========================================
+    // CREAR MENSAJE DE VALIDACIÓN
+    // ==========================================
+
+    function obtenerMensaje(campo) {
+
+        let mensaje = campo.parentElement.querySelector(
+            '.mensaje-validacion'
+        );
+
+        if (!mensaje) {
+
+            mensaje = document.createElement('small');
+
+            mensaje.className =
+                'mensaje-validacion text-danger d-block mt-1';
+
+            mensaje.style.display = 'none';
+
+            campo.insertAdjacentElement('afterend', mensaje);
+
+        }
+
+        return mensaje;
+
+    }
+
+
+    // ==========================================
+    // VALIDAR UN CAMPO
+    // ==========================================
+
+    function validarCampo(id) {
+
+        const campo = document.getElementById(id);
+
+        const regla = reglas[id];
+
+        const mensaje = obtenerMensaje(campo);
+
+        const valor = campo.value.trim();
+
+        let valido = false;
+
+        if (valor === '') {
+
+            mensaje.textContent = 'Este campo es obligatorio.';
+
+        } else if (regla.validar) {
+
+            valido = regla.validar(valor);
+
+            mensaje.textContent = valido ? '' : regla.mensaje;
+
+        } else {
+
+            valido = regla.expresion.test(valor);
+
+            mensaje.textContent = valido ? '' : regla.mensaje;
+
+        }
+
+        mensaje.style.display = valido ? 'none' : 'block';
+
+        campo.classList.toggle('is-invalid', !valido);
+
+        campo.classList.toggle('is-valid', valido);
+
+        return valido;
+
+    }
+
+
+    // ==========================================
+    // VALIDAR MIENTRAS ESCRIBE Y AL SALIR
+    // ==========================================
+
+    Object.keys(reglas).forEach(function (id) {
+
+        const campo = document.getElementById(id);
+
+        campo.addEventListener('input', function () {
+            validarCampo(id);
+        });
+
+        campo.addEventListener('change', function () {
+            validarCampo(id);
+        });
+
+        campo.addEventListener('blur', function () {
+            validarCampo(id);
+        });
+
+    });
+
+
+    // ==========================================
+    // VALIDAR ANTES DE ENVIAR EL FORMULARIO
+    // ==========================================
+
+    formulario.addEventListener('submit', function (evento) {
+
+        let formularioValido = true;
+
+        Object.keys(reglas).forEach(function (id) {
+
+            if (!validarCampo(id)) {
+                formularioValido = false;
             }
 
-            campoSSN.addEventListener('input', function () {
-
-                // Obtener únicamente los números
-                let numeros = campoSSN.value.replace(/\D/g, '');
-
-                // Permitir solamente 9 dígitos
-                numeros = numeros.substring(0, 9);
-
-                // Aplicar formato XXX-XXX-XXX
-                let formato = numeros;
-
-                if (numeros.length > 6) {
-                    formato = numeros.substring(0, 3) + '-' +
-                            numeros.substring(3, 6) + '-' +
-                            numeros.substring(6);
-                } else if (numeros.length > 3) {
-                    formato = numeros.substring(0, 3) + '-' +
-                            numeros.substring(3);
-                }
-
-                campoSSN.value = formato;
-            });
-
         });
+
+        if (!formularioValido) {
+            evento.preventDefault();
+        }
+
+    });
+
+});
+
 
     </script>
 

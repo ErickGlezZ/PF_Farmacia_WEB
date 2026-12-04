@@ -253,16 +253,12 @@ $experiencia = $datosMedico['Años_Experiencia'] ?? $medico->getAñosExperiencia
                                         class="form-control"
                                         id="SSN"
                                         name="SSN"
-                                        maxlength="11"
-                                        minlength="11"
-                                        pattern="[0-9]{11}"
-                                        placeholder="Ej. 12345678901"
-                                        required
                                         value="<?= htmlspecialchars((string)$ssn, ENT_QUOTES, 'UTF-8') ?>"
+                                        readonly
                                     >
 
                                     <small class="form-text">
-                                        Ingresa los 11 dígitos del identificador.
+                                        SSN no editable. Si necesitas cambiarlo, contacta al administrador.
                                     </small>
 
                                 </div>
@@ -463,6 +459,194 @@ $experiencia = $datosMedico['Años_Experiencia'] ?? $medico->getAñosExperiencia
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script> 
+
+        document.addEventListener('DOMContentLoaded', function () {
+
+            const formulario = document.querySelector('form');
+
+            const campoExperiencia = document.getElementById('Años_Experiencia'); 
+
+
+            // ==========================================
+            // LIMITAR EXPERIENCIA A 2 DÍGITOS
+            // ==========================================
+
+            campoExperiencia.addEventListener('input', function () {
+
+                if (campoExperiencia.value.length > 2) {
+                    campoExperiencia.value =
+                        campoExperiencia.value.slice(0, 2);
+                }
+
+            });
+
+
+            // ==========================================
+            // REGLAS DE VALIDACIÓN
+            // ==========================================
+
+            const reglas = {
+
+                Nombre: {
+                    expresion: /^[\p{L}\s]+$/u,
+                    mensaje: 'El nombre solo debe contener letras y espacios.'
+                },
+
+                Primer_Ap: {
+                    expresion: /^[\p{L}\s]+$/u,
+                    mensaje: 'El primer apellido solo debe contener letras y espacios.'
+                },
+
+                Segundo_Ape: {
+                    expresion: /^[\p{L}\s]+$/u,
+                    mensaje: 'El segundo apellido solo debe contener letras y espacios.'
+                },
+
+                Especialidad: {
+                    validar: valor => valor !== '',
+                    mensaje: 'Selecciona una especialidad.'
+                },
+
+                'Años_Experiencia': {
+                    validar: valor => {
+
+                        const experiencia = Number(valor);
+
+                        return valor !== '' &&
+                            Number.isInteger(experiencia) &&
+                            experiencia >= 1 &&
+                            experiencia <= 80;
+
+                    },
+                    mensaje: 'Los años de experiencia deben ser un número entero entre 1 y 80.'
+                }
+
+            };
+
+
+            // ==========================================
+            // CREAR MENSAJE DE VALIDACIÓN
+            // ==========================================
+
+            function obtenerMensaje(campo) {
+
+                let mensaje = campo.parentElement.querySelector(
+                    '.mensaje-validacion'
+                );
+
+                if (!mensaje) {
+
+                    mensaje = document.createElement('small');
+
+                    mensaje.className =
+                        'mensaje-validacion text-danger d-block mt-1';
+
+                    mensaje.style.display = 'none';
+
+                    campo.insertAdjacentElement('afterend', mensaje);
+
+                }
+
+                return mensaje;
+
+            }
+
+
+            // ==========================================
+            // VALIDAR INDIVIDUALMENTE UN CAMPO
+            // ==========================================
+
+            function validarCampo(id) {
+
+                const campo = document.getElementById(id);
+
+                const regla = reglas[id];
+
+                const mensaje = obtenerMensaje(campo);
+
+                const valor = campo.value.trim();
+
+                let valido = false;
+
+                if (valor === '') {
+
+                    mensaje.textContent = 'Este campo es obligatorio.';
+
+                } else if (regla.validar) {
+
+                    valido = regla.validar(valor);
+
+                    mensaje.textContent = valido ? '' : regla.mensaje;
+
+                } else {
+
+                    valido = regla.expresion.test(valor);
+
+                    mensaje.textContent = valido ? '' : regla.mensaje;
+
+                }
+
+                mensaje.style.display = valido ? 'none' : 'block';
+
+                campo.classList.toggle('is-invalid', !valido);
+
+                campo.classList.toggle('is-valid', valido);
+
+                return valido;
+
+            }
+
+
+            // ==========================================
+            // VALIDAR MIENTRAS ESCRIBE Y AL SALIR
+            // ==========================================
+
+            Object.keys(reglas).forEach(function (id) {
+
+                const campo = document.getElementById(id);
+
+                campo.addEventListener('input', function () {
+                    validarCampo(id);
+                });
+
+                campo.addEventListener('change', function () {
+                    validarCampo(id);
+                });
+
+                campo.addEventListener('blur', function () {
+                    validarCampo(id);
+                });
+
+            });
+
+
+            // ==========================================
+            // VALIDAR ANTES DE ENVIAR
+            // ==========================================
+
+            formulario.addEventListener('submit', function (evento) {
+
+                let formularioValido = true;
+
+                Object.keys(reglas).forEach(function (id) {
+
+                    if (!validarCampo(id)) {
+                        formularioValido = false;
+                    }
+
+                });
+
+                if (!formularioValido) {
+                    evento.preventDefault();
+                }
+
+            });
+
+        });
+
+    </script>
 
 </body>
 </html>

@@ -24,7 +24,7 @@ class MedicoService {
     // Consultar médico por ID
     public function consultarMedico($id) {
 
-        if ($id <= 0) {
+        if (!is_numeric($id) || (int) $id <= 0 || (int) $id != $id) {
             throw new \InvalidArgumentException("El ID no es válido.");
         }
 
@@ -40,8 +40,11 @@ class MedicoService {
     // Actualizar médico
     public function actualizarMedico(Medico $medico) {
 
-        if ($medico->getIdMedico() <= 0) {
-            throw new \InvalidArgumentException("El ID del médico es obligatorio.");
+        if (
+            !is_numeric($medico->getIdMedico()) ||
+            (int) $medico->getIdMedico() <= 0
+        ) {
+            throw new \InvalidArgumentException("El ID del médico no es válido.");
         }
 
         $this->validarMedico($medico);
@@ -52,7 +55,7 @@ class MedicoService {
     // Eliminar médico
     public function eliminarMedico($id) {
 
-        if ($id <= 0) {
+        if (!is_numeric($id) || (int) $id <= 0 || (int) $id != $id) {
             throw new \InvalidArgumentException("El ID no es válido.");
         }
 
@@ -75,14 +78,17 @@ class MedicoService {
         $termino = trim($termino);
 
         // Evitar consultas con búsquedas demasiado cortas
-        if (strlen($termino) < 2) {
+        if (mb_strlen($termino, 'UTF-8') < 2) {
             return [];
         }
 
         return $this->medicoRepository->buscarPorNombre($termino);
     }
 
-    // Validar información del médico
+    // ==========================================
+    // VALIDAR INFORMACIÓN DEL MÉDICO
+    // ==========================================
+
     private function validarMedico(Medico $medico) {
 
         $campos = [
@@ -93,36 +99,134 @@ class MedicoService {
             'Especialidad' => $medico->getEspecialidad()
         ];
 
+        // ==========================================
+        // VALIDAR CAMPOS OBLIGATORIOS
+        // ==========================================
+
         foreach ($campos as $nombre => $valor) {
 
             if (!is_string($valor) || trim($valor) === '') {
-                throw new \InvalidArgumentException("El campo $nombre es obligatorio.");
+                throw new \InvalidArgumentException(
+                    "El campo $nombre es obligatorio."
+                );
             }
 
         }
 
-        // Validar formato SSN: XXX-XXX-XXX
-        if (!preg_match('/^[0-9]{3}-[0-9]{3}-[0-9]{3}$/', $medico->getSSN())) {
+        // ==========================================
+        // VALIDAR SSN
+        // ==========================================
+
+        if (!preg_match('/^[0-9]{3}-[0-9]{3}-[0-9]{3}$/', $campos['SSN'])) {
+
             throw new \InvalidArgumentException(
-                "El SSN debe tener el formato XXX-XXX-XXX."
+                "El SSN debe contener 9 números con el formato XXX-XXX-XXX."
             );
+
         }
+
+        // ==========================================
+        // VALIDAR NOMBRE Y APELLIDOS
+        // ==========================================
+
+        foreach (['Nombre', 'Primer_Ap', 'Segundo_Ape'] as $campo) {
+
+            $valor = trim($campos[$campo]);
+
+            if (!preg_match('/^[\p{L}\s]+$/u', $valor)) {
+
+                throw new \InvalidArgumentException(
+                    "El campo $campo solo debe contener letras y espacios."
+                );
+
+            }
+
+            if (mb_strlen($valor, 'UTF-8') > 50) {
+
+                throw new \InvalidArgumentException(
+                    "El campo $campo no debe superar los 50 caracteres."
+                );
+
+            }
+
+        }
+
+        // ==========================================
+        // VALIDAR ESPECIALIDAD
+        // ==========================================
+
+        $especialidadesPermitidas = [
+            'Medicina General',
+            'Cardiología',
+            'Dermatología',
+            'Pediatría',
+            'Ginecología y Obstetricia',
+            'Neurología',
+            'Oftalmología',
+            'Traumatología y Ortopedia',
+            'Psiquiatría',
+            'Urología',
+            'Gastroenterología',
+            'Endocrinología',
+            'Oncología',
+            'Neumología',
+            'Nefrología',
+            'Otorrinolaringología',
+            'Cirugía General',
+            'Medicina Interna',
+            'Anestesiología',
+            'Radiología'
+        ];
+
+        $especialidad = trim($campos['Especialidad']);
+
+        if (!in_array($especialidad, $especialidadesPermitidas, true)) {
+
+            throw new \InvalidArgumentException(
+                "La especialidad seleccionada no es válida."
+            );
+
+        }
+
+        if (mb_strlen($especialidad, 'UTF-8') > 50) {
+
+            throw new \InvalidArgumentException(
+                "La especialidad no debe superar los 50 caracteres."
+            );
+
+        }
+
+        // ==========================================
+        // VALIDAR AÑOS DE EXPERIENCIA
+        // ==========================================
 
         $experiencia = $medico->getAñosExperiencia();
 
-        if (!is_numeric($experiencia) || (int) $experiencia <= 0) {
-            throw new \InvalidArgumentException("Los años de experiencia deben ser mayores a cero.");
+        if (
+            $experiencia === null ||
+            $experiencia === '' ||
+            !is_numeric($experiencia)
+        ) {
+
+            throw new \InvalidArgumentException(
+                "Los años de experiencia son obligatorios y deben ser numéricos."
+            );
+
         }
 
         if ((int) $experiencia != $experiencia) {
-            throw new \InvalidArgumentException("Los años de experiencia deben ser un número entero.");
+
+            throw new \InvalidArgumentException(
+                "Los años de experiencia deben ser un número entero."
+            );
+
         }
 
-        foreach (['Nombre', 'Primer_Ap', 'Segundo_Ape', 'Especialidad'] as $campo) {
+        if ((int) $experiencia < 1 || (int) $experiencia > 80) {
 
-            if (strlen($campos[$campo]) > 50) {
-                throw new \InvalidArgumentException("El campo $campo no debe superar los 50 caracteres.");
-            }
+            throw new \InvalidArgumentException(
+                "Los años de experiencia deben estar entre 1 y 80."
+            );
 
         }
 
