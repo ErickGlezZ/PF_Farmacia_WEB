@@ -16,4 +16,6 @@ interface MedicoRepositoryInterface {
 
     public function buscarPorFiltros($filtros);
 
+    // Buscar médicos por nombre o apellidos
+    public function buscarPorNombre($termino);
 }

@@ -4,7 +4,6 @@ session_start();
 
 require_once dirname(__DIR__, 3) . '/backend/config/Autoload.php';
 
-use App\facade\FarmaciaFacade;
 use App\Middleware\AuthMiddleware;
 
 // Proteger el dashboard
@@ -18,10 +17,6 @@ $datosPaciente = $_SESSION['datos_paciente'] ?? [];
 
 // Limpiar datos guardados en sesión
 unset($_SESSION['datos_paciente']);
-
-// Obtener médicos registrados
-$farmacia = new FarmaciaFacade();
-$medicos = $farmacia->listarMedicos();
 
 ?>
 
@@ -102,17 +97,16 @@ $medicos = $farmacia->listarMedicos();
             <!-- MENSAJE DE ALERTA -->
             <?php if (isset($_SESSION['mensaje'])): ?>
 
-                <div class="alert alert-<?= htmlspecialchars($_SESSION['tipo_mensaje'] ?? 'danger', ENT_QUOTES, 'UTF-8') ?> alert-dismissible fade show"
-                     role="alert">
+            <div class="alert alert-<?= htmlspecialchars($_SESSION['tipo_mensaje'] ?? 'danger', ENT_QUOTES, 'UTF-8') ?> alert-dismissible fade show"
+                role="alert">
 
-                    <?= htmlspecialchars($_SESSION['mensaje'], ENT_QUOTES, 'UTF-8') ?>
+                <?= htmlspecialchars($_SESSION['mensaje'], ENT_QUOTES, 'UTF-8') ?>
 
-                    <button type="button" class="btn-close"
-                            data-bs-dismiss="alert"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
 
-                </div>
+            </div>
 
-                <?php
+            <?php
                     unset($_SESSION['mensaje']);
                     unset($_SESSION['tipo_mensaje']);
                 ?>
@@ -191,18 +185,26 @@ $medicos = $farmacia->listarMedicos();
                                         SSN *
                                     </label>
 
+                                    
                                     <input
                                         type="text"
                                         class="form-control"
                                         id="SSN"
                                         name="SSN"
+                                        placeholder="XXX-XXX-XXX"
                                         maxlength="11"
-                                        minlength="11"
-                                        pattern="[0-9]{11}"
-                                        placeholder="Ej. 12345678901"
+                                        inputmode="numeric"
+                                        autocomplete="off"
+                                        pattern="[0-9]{3}-[0-9]{3}-[0-9]{3}"
+                                        title="Ingresa 9 números con el formato XXX-XXX-XXX"
+                                        value="<?= htmlspecialchars(
+                                            $datosPaciente['SSN'] ?? '',
+                                            ENT_QUOTES,
+                                            'UTF-8'
+                                        ) ?>"
                                         required
-                                        value="<?= htmlspecialchars($datosPaciente['SSN'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
                                     >
+
 
                                     <small class="form-text">
                                         Ingresa los 11 dígitos del identificador.
@@ -231,16 +233,9 @@ $medicos = $farmacia->listarMedicos();
                                         Nombre *
                                     </label>
 
-                                    <input
-                                        type="text"
-                                        class="form-control"
-                                        id="Nombre"
-                                        name="Nombre"
-                                        maxlength="50"
-                                        placeholder="Nombre del paciente"
-                                        required
-                                        value="<?= htmlspecialchars($datosPaciente['Nombre'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
-                                    >
+                                    <input type="text" class="form-control" id="Nombre" name="Nombre" maxlength="50"
+                                        placeholder="Nombre del paciente" required
+                                        value="<?= htmlspecialchars($datosPaciente['Nombre'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
 
                                 </div>
 
@@ -251,16 +246,9 @@ $medicos = $farmacia->listarMedicos();
                                         Primer apellido *
                                     </label>
 
-                                    <input
-                                        type="text"
-                                        class="form-control"
-                                        id="Primer_Ape"
-                                        name="Primer_Ape"
-                                        maxlength="50"
-                                        placeholder="Primer apellido"
-                                        required
-                                        value="<?= htmlspecialchars($datosPaciente['Primer_Ape'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
-                                    >
+                                    <input type="text" class="form-control" id="Primer_Ape" name="Primer_Ape"
+                                        maxlength="50" placeholder="Primer apellido" required
+                                        value="<?= htmlspecialchars($datosPaciente['Primer_Ape'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
 
                                 </div>
 
@@ -271,16 +259,9 @@ $medicos = $farmacia->listarMedicos();
                                         Segundo apellido *
                                     </label>
 
-                                    <input
-                                        type="text"
-                                        class="form-control"
-                                        id="Segundo_Ape"
-                                        name="Segundo_Ape"
-                                        maxlength="50"
-                                        placeholder="Segundo apellido"
-                                        required
-                                        value="<?= htmlspecialchars($datosPaciente['Segundo_Ape'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
-                                    >
+                                    <input type="text" class="form-control" id="Segundo_Ape" name="Segundo_Ape"
+                                        maxlength="50" placeholder="Segundo apellido" required
+                                        value="<?= htmlspecialchars($datosPaciente['Segundo_Ape'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
 
                                 </div>
 
@@ -291,62 +272,40 @@ $medicos = $farmacia->listarMedicos();
                                         Edad *
                                     </label>
 
-                                    <input
-                                        type="number"
-                                        class="form-control"
-                                        id="Edad"
-                                        name="Edad"
-                                        min="1"
-                                        max="120"
-                                        step="1"
-                                        placeholder="Ej. 25"
-                                        required
-                                        value="<?= htmlspecialchars($datosPaciente['Edad'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
-                                    >
+                                    <input type="number" class="form-control" id="Edad" name="Edad" min="1" max="120"
+                                        step="1" placeholder="Ej. 25" required
+                                        value="<?= htmlspecialchars($datosPaciente['Edad'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
 
                                 </div>
 
-
                                 <div class="col-md-6">
-
-                                    <label for="id_Medico_Cabecera" class="form-label">
+                                    <label for="buscar_medico" class="form-label">
                                         Médico de cabecera
                                     </label>
 
-                                    <select
-                                        class="form-select"
-                                        id="id_Medico_Cabecera"
-                                        name="id_Medico_Cabecera"
-                                    >
+                                    <div class="position-relative">
+                                        <input type="text" class="form-control" id="buscar_medico"
+                                            placeholder="Escribe el nombre o apellido del médico..." autocomplete="off">
 
-                                        <option value="">
-                                            Sin médico asignado
-                                        </option>
+                                        <!-- Aquí se guardará el ID real del médico -->
+                                        <input type="hidden" name="id_Medico_Cabecera" id="id_Medico_Cabecera" value="<?= htmlspecialchars(
+                                                $datosPaciente['id_Medico_Cabecera'] ?? '',
+                                                ENT_QUOTES,
+                                                'UTF-8'
+                                            ) ?>">
 
-                                        <?php foreach ($medicos as $medico): ?>
-
-                                            <option
-                                                value="<?= htmlspecialchars($medico->getIdMedico(), ENT_QUOTES, 'UTF-8') ?>"
-                                                <?= (($datosPaciente['id_Medico_Cabecera'] ?? '') == $medico->getIdMedico()) ? 'selected' : '' ?>
-                                            >
-                                                <?= htmlspecialchars(
-                                                    $medico->getNombre() . ' ' .
-                                                    $medico->getPrimerAp() . ' ' .
-                                                    $medico->getSegundoApe(),
-                                                    ENT_QUOTES,
-                                                    'UTF-8'
-                                                ) ?>
-                                            </option>
-
-                                        <?php endforeach; ?>
-
-                                    </select>
+                                        <!-- Resultados de búsqueda -->
+                                        <div id="resultados_medicos" class="list-group position-absolute w-100 shadow"
+                                            style="z-index: 1050; display: none;"></div>
+                                    </div>
 
                                     <small class="form-text">
-                                        Puedes dejar este campo sin seleccionar.
+                                        Escribe al menos 2 caracteres para buscar. Puedes dejarlo vacío.
                                     </small>
 
+                                
                                 </div>
+
 
                             </div>
 
@@ -369,16 +328,9 @@ $medicos = $farmacia->listarMedicos();
                                         Calle *
                                     </label>
 
-                                    <input
-                                        type="text"
-                                        class="form-control"
-                                        id="Calle"
-                                        name="Calle"
-                                        maxlength="100"
-                                        placeholder="Nombre de la calle"
-                                        required
-                                        value="<?= htmlspecialchars($datosPaciente['Calle'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
-                                    >
+                                    <input type="text" class="form-control" id="Calle" name="Calle" maxlength="100"
+                                        placeholder="Nombre de la calle" required
+                                        value="<?= htmlspecialchars($datosPaciente['Calle'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
 
                                 </div>
 
@@ -389,16 +341,9 @@ $medicos = $farmacia->listarMedicos();
                                         Número *
                                     </label>
 
-                                    <input
-                                        type="text"
-                                        class="form-control"
-                                        id="Numero"
-                                        name="Numero"
-                                        maxlength="10"
-                                        placeholder="Número exterior"
-                                        required
-                                        value="<?= htmlspecialchars($datosPaciente['Numero'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
-                                    >
+                                    <input type="text" class="form-control" id="Numero" name="Numero" maxlength="10"
+                                        placeholder="Número exterior" required
+                                        value="<?= htmlspecialchars($datosPaciente['Numero'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
 
                                 </div>
 
@@ -409,16 +354,9 @@ $medicos = $farmacia->listarMedicos();
                                         Colonia *
                                     </label>
 
-                                    <input
-                                        type="text"
-                                        class="form-control"
-                                        id="Colonia"
-                                        name="Colonia"
-                                        maxlength="50"
-                                        placeholder="Nombre de la colonia"
-                                        required
-                                        value="<?= htmlspecialchars($datosPaciente['Colonia'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
-                                    >
+                                    <input type="text" class="form-control" id="Colonia" name="Colonia" maxlength="50"
+                                        placeholder="Nombre de la colonia" required
+                                        value="<?= htmlspecialchars($datosPaciente['Colonia'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
 
                                 </div>
 
@@ -429,18 +367,9 @@ $medicos = $farmacia->listarMedicos();
                                         Código postal *
                                     </label>
 
-                                    <input
-                                        type="text"
-                                        class="form-control"
-                                        id="Codigo_Postal"
-                                        name="Codigo_Postal"
-                                        maxlength="5"
-                                        minlength="5"
-                                        pattern="[0-9]{5}"
-                                        placeholder="Ej. 99300"
-                                        required
-                                        value="<?= htmlspecialchars($datosPaciente['Codigo_Postal'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
-                                    >
+                                    <input type="text" class="form-control" id="Codigo_Postal" name="Codigo_Postal"
+                                        maxlength="5" minlength="5" pattern="[0-9]{5}" placeholder="Ej. 99300" required
+                                        value="<?= htmlspecialchars($datosPaciente['Codigo_Postal'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
 
                                     <small class="form-text">
                                         Ingresa los 5 dígitos del código postal.
@@ -479,5 +408,173 @@ $medicos = $farmacia->listarMedicos();
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
 
+    <script> 
+
+
+        document.addEventListener('DOMContentLoaded', function () {
+
+            const buscador = document.getElementById('buscar_medico');
+            const campoId = document.getElementById('id_Medico_Cabecera');
+            const resultados = document.getElementById('resultados_medicos');
+            const botonLimpiar = document.getElementById('limpiar_medico');
+
+            let temporizador = null;
+            let peticion = null;
+
+            buscador.addEventListener('input', function () {
+
+                const termino = buscador.value.trim();
+
+                // Si cambia el texto, ya no hay una selección válida
+                campoId.value = '';
+
+                clearTimeout(temporizador);
+
+                if (peticion) {
+                    peticion.abort();
+                }
+
+                resultados.innerHTML = '';
+                resultados.style.display = 'none';
+
+                if (termino.length < 2) {
+                    return;
+                }
+
+                temporizador = setTimeout(async function () {
+
+                    try {
+
+                        peticion = new AbortController();
+
+                        const respuesta = await fetch(
+                            '../../scripts/buscar_medicos.php?q=' +
+                            encodeURIComponent(termino),
+                            { signal: peticion.signal }
+                        );
+
+                        if (!respuesta.ok) {
+                            throw new Error('Error al buscar médicos.');
+                        }
+
+                        const medicos = await respuesta.json();
+
+                        resultados.innerHTML = '';
+
+                        if (medicos.length === 0) {
+
+                            resultados.innerHTML = `
+                                <div class="list-group-item text-muted">
+                                    No se encontraron médicos.
+                                </div>
+                            `;
+
+                        } else {
+
+                            medicos.forEach(function (medico) {
+
+                                const opcion = document.createElement('button');
+
+                                opcion.type = 'button';
+                                opcion.className = 'list-group-item list-group-item-action';
+
+                                const nombre = document.createElement('strong');
+                                nombre.textContent = medico.nombre;
+
+                                const especialidad = document.createElement('small');
+                                especialidad.className = 'd-block text-muted';
+                                especialidad.textContent = medico.especialidad;
+
+                                opcion.appendChild(nombre);
+                                opcion.appendChild(especialidad);
+
+                                opcion.addEventListener('click', function () {
+
+                                    buscador.value = medico.nombre;
+                                    campoId.value = medico.id;
+
+                                    resultados.innerHTML = '';
+                                    resultados.style.display = 'none';
+
+                                });
+
+                                resultados.appendChild(opcion);
+                            });
+                        }
+
+                        resultados.style.display = 'block';
+
+                    } catch (error) {
+
+                        if (error.name !== 'AbortError') {
+                            console.error(error);
+                        }
+                    }
+
+                }, 300);
+            });
+
+            botonLimpiar.addEventListener('click', function () {
+
+                buscador.value = '';
+                campoId.value = '';
+
+                resultados.innerHTML = '';
+                resultados.style.display = 'none';
+
+                buscador.focus();
+            });
+
+            document.addEventListener('click', function (evento) {
+
+                if (
+                    !buscador.contains(evento.target) &&
+                    !resultados.contains(evento.target)
+                ) {
+                    resultados.style.display = 'none';
+                }
+            });
+
+        });
+
+                
+
+        document.addEventListener('DOMContentLoaded', function () {
+
+            const campoSSN = document.getElementById('SSN');
+
+            if (!campoSSN) {
+                return;
+            }
+
+            campoSSN.addEventListener('input', function () {
+
+                // Obtener únicamente los números
+                let numeros = campoSSN.value.replace(/\D/g, '');
+
+                // Permitir solamente 9 dígitos
+                numeros = numeros.substring(0, 9);
+
+                // Aplicar formato XXX-XXX-XXX
+                let formato = numeros;
+
+                if (numeros.length > 6) {
+                    formato = numeros.substring(0, 3) + '-' +
+                            numeros.substring(3, 6) + '-' +
+                            numeros.substring(6);
+                } else if (numeros.length > 3) {
+                    formato = numeros.substring(0, 3) + '-' +
+                            numeros.substring(3);
+                }
+
+                campoSSN.value = formato;
+            });
+
+        });
+
+
+    </script>
+
 </body>
+
 </html>

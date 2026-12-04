@@ -65,6 +65,23 @@ class MedicoService {
         return $this->medicoRepository->buscarPorFiltros($filtros);
     }
 
+    // Buscar médicos por nombre o apellidos
+    public function buscarPorNombre($termino) {
+
+        if (!is_string($termino)) {
+            throw new \InvalidArgumentException("El término de búsqueda no es válido.");
+        }
+
+        $termino = trim($termino);
+
+        // Evitar consultas con búsquedas demasiado cortas
+        if (strlen($termino) < 2) {
+            return [];
+        }
+
+        return $this->medicoRepository->buscarPorNombre($termino);
+    }
+
     // Validar información del médico
     private function validarMedico(Medico $medico) {
 
@@ -84,8 +101,11 @@ class MedicoService {
 
         }
 
-        if (strlen($medico->getSSN()) !== 11) {
-            throw new \InvalidArgumentException("El SSN debe tener 11 caracteres.");
+        // Validar formato SSN: XXX-XXX-XXX
+        if (!preg_match('/^[0-9]{3}-[0-9]{3}-[0-9]{3}$/', $medico->getSSN())) {
+            throw new \InvalidArgumentException(
+                "El SSN debe tener el formato XXX-XXX-XXX."
+            );
         }
 
         $experiencia = $medico->getAñosExperiencia();

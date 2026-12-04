@@ -58,4 +58,9 @@ class MedicoController {
         return $this->medicoService->filtrarMedicos($filtros);
     }
 
+    // Buscar médicos por nombre o apellidos
+    public function buscarPorNombre($termino) {
+        return $this->medicoService->buscarPorNombre($termino);
+    }
+
 }

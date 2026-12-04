@@ -145,6 +145,40 @@ class MedicoDAO implements MedicoRepositoryInterface {
         return $medicos;
     }
 
+
+    // Buscar médicos por nombre o apellidos
+    public function buscarPorNombre($termino) {
+
+        $sql = "SELECT *
+                FROM medicos
+                WHERE Nombre LIKE :nombre
+                   OR Primer_Ap LIKE :primer_ap
+                   OR Segundo_Ape LIKE :segundo_ape
+                ORDER BY Nombre ASC
+                LIMIT 10";
+
+        $busqueda = '%' . $termino . '%';
+
+        $consulta = $this->conexion->prepare($sql);
+
+        $consulta->execute([
+            ':nombre' => $busqueda,
+            ':primer_ap' => $busqueda,
+            ':segundo_ape' => $busqueda
+        ]);
+
+        $filas = $consulta->fetchAll();
+
+        $medicos = [];
+
+        foreach ($filas as $fila) {
+            $medicos[] = $this->crearObjetoMedico($fila);
+        }
+
+        return $medicos;
+    }
+
+
     private function crearObjetoMedico($fila) {
 
         return new Medico(

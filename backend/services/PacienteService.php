@@ -4,13 +4,17 @@ namespace App\Services;
 
 use App\Models\Paciente;
 use App\Interfaces\PacienteRepositoryInterface;
+use App\Interfaces\MedicoRepositoryInterface;
 
 class PacienteService {
 
     private $pacienteRepository;
+    private $medicoRepository;
 
-    public function __construct(PacienteRepositoryInterface $pacienteRepository) {
+    public function __construct(
+        PacienteRepositoryInterface $pacienteRepository, MedicoRepositoryInterface $medicoRepository) {
         $this->pacienteRepository = $pacienteRepository;
+        $this->medicoRepository = $medicoRepository;
     }
 
     // Registrar paciente
@@ -84,9 +88,11 @@ class PacienteService {
             }
         }
 
-        // Validar SSN
-        if (strlen($paciente->getSSN()) !== 11) {
-            throw new \InvalidArgumentException("El SSN debe tener 11 caracteres.");
+        // Validar formato SSN: XXX-XXX-XXX
+        if (!preg_match('/^[0-9]{3}-[0-9]{3}-[0-9]{3}$/', $paciente->getSSN())) {
+            throw new \InvalidArgumentException(
+                "El SSN debe tener el formato XXX-XXX-XXX."
+            );
         }
 
         // Validar edad
@@ -101,10 +107,25 @@ class PacienteService {
 
         if ($idMedico !== null && $idMedico !== '') {
 
-            if (!is_numeric($idMedico) || (int)$idMedico <= 0 || (int)$idMedico != $idMedico) {
-                throw new \InvalidArgumentException("El médico de cabecera seleccionado no es válido.");
-            }
+        if (
+            !is_numeric($idMedico) ||
+            (int) $idMedico <= 0 ||
+            (int) $idMedico != $idMedico
+        ) {
+            throw new \InvalidArgumentException(
+                "El médico de cabecera seleccionado no es válido."
+            );
         }
+
+        // Verificar que el médico exista en la base de datos
+        $medico = $this->medicoRepository->buscarPorId((int) $idMedico);
+
+        if ($medico === null) {
+            throw new \InvalidArgumentException(
+                "El médico de cabecera seleccionado no existe."
+            );
+        }
+    }
 
         // Validar código postal
         if (!preg_match('/^[0-9]{5}$/', $paciente->getCodigoPostal())) {

@@ -185,19 +185,23 @@ unset($_SESSION['datos_medico']);
                                     <label for="SSN" class="form-label">
                                         SSN *
                                     </label>
-
+                                    
+                                    
                                     <input
                                         type="text"
                                         class="form-control"
                                         id="SSN"
                                         name="SSN"
+                                        placeholder="XXX-XXX-XXX"
                                         maxlength="11"
-                                        minlength="11"
-                                        pattern="[0-9]{11}"
-                                        placeholder="Ej. 12345678901"
-                                        required
+                                        inputmode="numeric"
+                                        autocomplete="off"
+                                        pattern="[0-9]{3}-[0-9]{3}-[0-9]{3}"
+                                        title="Ingresa 9 números con el formato XXX-XXX-XXX"
                                         value="<?= htmlspecialchars($datosMedico['SSN'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                                        required
                                     >
+
 
                                     <small class="form-text">
                                         Ingresa los 11 dígitos del identificador.
@@ -400,6 +404,43 @@ unset($_SESSION['datos_medico']);
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+
+        document.addEventListener('DOMContentLoaded', function () {
+
+            const campoSSN = document.getElementById('SSN');
+
+            if (!campoSSN) {
+                return;
+            }
+
+            campoSSN.addEventListener('input', function () {
+
+                // Obtener únicamente los números
+                let numeros = campoSSN.value.replace(/\D/g, '');
+
+                // Permitir solamente 9 dígitos
+                numeros = numeros.substring(0, 9);
+
+                // Aplicar formato XXX-XXX-XXX
+                let formato = numeros;
+
+                if (numeros.length > 6) {
+                    formato = numeros.substring(0, 3) + '-' +
+                            numeros.substring(3, 6) + '-' +
+                            numeros.substring(6);
+                } else if (numeros.length > 3) {
+                    formato = numeros.substring(0, 3) + '-' +
+                            numeros.substring(3);
+                }
+
+                campoSSN.value = formato;
+            });
+
+        });
+
+    </script>
 
 </body>
 </html>

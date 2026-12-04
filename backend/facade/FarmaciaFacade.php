@@ -43,7 +43,7 @@ class FarmaciaFacade {
 
         // Configurar módulo de Pacientes
         $pacienteDAO = new PacienteDAO($conexion);
-        $pacienteService = new PacienteService($pacienteDAO);
+        $pacienteService = new PacienteService($pacienteDAO, $medicoDAO);
         $this->pacienteController = new PacienteController($pacienteService);
 
         // Configurar módulo de Recetas
@@ -94,6 +94,10 @@ class FarmaciaFacade {
 
     public function filtrarMedicos($filtros) {
         return $this->medicoController->filtrar($filtros);
+    }
+
+    public function buscarMedicosPorNombre($termino) {
+        return $this->medicoController->buscarPorNombre($termino);
     }
 
     // =====================================
