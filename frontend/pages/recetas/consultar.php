@@ -2,69 +2,17 @@
 
 session_start();
 
-// Cargar el autoload
 require_once __DIR__ . '/../../../backend/config/autoload.php';
 
-use App\facade\FarmaciaFacade;
 use App\Middleware\AuthMiddleware;
 
-// Proteger el dashboard
 AuthMiddleware::requireRole(
     ['Administrador', 'Empleado'],
     '../login.php'
 );
 
-// Identificar si el usuario es administrador
 $esAdministrador = ($_SESSION['rol'] ?? '') === 'Administrador';
-
-$errorListado = null;
-$medicosPorId = [];
-$pacientesPorId = [];
-
-try {
-
-    // Crear la fachada
-    $farmacia = new FarmaciaFacade();
-
-    // Obtener las recetas
-    $recetas = $farmacia->listarRecetas();
-
-    // Obtener médicos y pacientes
-    $medicos = $farmacia->listarMedicos();
-    $pacientes = $farmacia->listarPacientes();
-
-    // Crear arreglo de médicos por ID
-    foreach ($medicos as $medico) {
-
-        $id = $medico->getIdMedico();
-
-        $nombreCompleto = $medico->getNombre() . ' ' .
-                          $medico->getPrimerAp() . ' ' .
-                          $medico->getSegundoApe();
-
-        $medicosPorId[$id] = trim($nombreCompleto);
-    }
-
-    // Crear arreglo de pacientes por ID
-    foreach ($pacientes as $paciente) {
-
-        $id = $paciente->getIdPaciente();
-
-        $nombreCompleto = $paciente->getNombre() . ' ' .
-                          $paciente->getPrimerApe() . ' ' .
-                          $paciente->getSegundoApe();
-
-        $pacientesPorId[$id] = trim($nombreCompleto);
-    }
-
-} catch (Throwable $e) {
-
-    $recetas = [];
-    $medicosPorId = [];
-    $pacientesPorId = [];
-    $errorListado = $e->getMessage();
-
-}
+$recetas = [];
 
 // Tipo de mensaje permitido
 $tipoMensaje = $_SESSION['tipo_mensaje'] ?? 'info';
@@ -170,15 +118,10 @@ if (!in_array($tipoMensaje, ['success', 'danger', 'warning', 'info'], true)) {
             <?php endif; ?>
 
 
-            <!-- ERROR DE CONSULTA -->
-            <?php if ($errorListado !== null): ?>
-
-                <div class="alert alert-danger" role="alert">
-                    No fue posible consultar las recetas:
-                    <?= htmlspecialchars($errorListado, ENT_QUOTES, 'UTF-8') ?>
-                </div>
-
-            <?php endif; ?>
+            <div id="mensajeCarga" class="alert alert-info">
+                <i class="bi bi-arrow-repeat"></i>
+                Cargando recetas...
+            </div>
 
 
             <!-- ENCABEZADO -->
@@ -270,7 +213,7 @@ if (!in_array($tipoMensaje, ['success', 'danger', 'warning', 'info'], true)) {
 
                     <span class="total-registros">
                         <i class="bi bi-file-medical"></i>
-                        Recetas registradas: <?= count($recetas) ?>
+                        Recetas registradas: <span id="totalRecetas">0</span>
                     </span>
 
                 </div>
@@ -451,11 +394,7 @@ if (!in_array($tipoMensaje, ['success', 'danger', 'warning', 'info'], true)) {
 
                                 <?php else: ?>
 
-                                    <tr data-empty-state="true">
-                                        <td colspan="7" class="text-center py-4">
-                                            No hay recetas registradas.
-                                        </td>
-                                    </tr>
+                                    <!-- La tabla se completa desde obtener_recetas.php -->
 
                                 <?php endif; ?>
 
@@ -470,7 +409,7 @@ if (!in_array($tipoMensaje, ['success', 'danger', 'warning', 'info'], true)) {
                     <div class="tabla-pie">
 
                         <span>
-                            Mostrando <?= count($recetas) ?> recetas
+                            Mostrando <strong id="registrosVisibles">0</strong> recetas
                         </span>
 
                     </div>
@@ -729,6 +668,173 @@ if (!in_array($tipoMensaje, ['success', 'danger', 'warning', 'info'], true)) {
             });
 
         }
+
+        const esAdministrador = <?= json_encode($esAdministrador) ?>;
+        const totalRecetas = document.getElementById('totalRecetas');
+        const registrosVisibles = document.getElementById('registrosVisibles');
+        const mensajeCarga = document.getElementById('mensajeCarga');
+
+        function crearCelda(texto, clase) {
+
+            const celda = document.createElement('td');
+
+            if (clase) celda.className = clase;
+            celda.textContent = texto;
+
+            return celda;
+
+        }
+
+        function crearFilaReceta(receta) {
+
+            const fila = document.createElement('tr');
+            const datos = {
+                id: receta.id,
+                medicamento: receta.medicamento,
+                paciente: receta.paciente,
+                medico: receta.medico,
+                fecha: receta.fecha,
+                cantidad: receta.cantidad,
+                unidad: receta.unidad,
+                indicaciones: receta.indicaciones
+            };
+
+            Object.assign(fila.dataset, datos);
+            fila.appendChild(crearCelda(receta.id));
+
+            const celdaMedicamento = document.createElement('td');
+            const contenedorMedicamento = document.createElement('div');
+            const avatar = document.createElement('div');
+            const textoMedicamento = document.createElement('div');
+            const medicamento = document.createElement('strong');
+            const indicaciones = document.createElement('small');
+
+            contenedorMedicamento.className = 'medico-nombre';
+            avatar.className = 'avatar-medico';
+            avatar.textContent = receta.medicamento.charAt(0).toUpperCase();
+            medicamento.textContent = receta.medicamento;
+            indicaciones.textContent = receta.indicaciones;
+            textoMedicamento.append(medicamento, indicaciones);
+            contenedorMedicamento.append(avatar, textoMedicamento);
+            celdaMedicamento.appendChild(contenedorMedicamento);
+            fila.appendChild(celdaMedicamento);
+
+            fila.appendChild(crearCelda(receta.paciente));
+            fila.appendChild(crearCelda(receta.medico));
+            fila.appendChild(crearCelda(receta.fecha));
+            fila.appendChild(crearCelda(`${receta.cantidad} ${receta.unidad}`));
+
+            const celdaAcciones = document.createElement('td');
+            const acciones = document.createElement('div');
+            const botonDetalles = document.createElement('button');
+            const iconoDetalles = document.createElement('i');
+            const enlaceEditar = document.createElement('a');
+            const iconoEditar = document.createElement('i');
+
+            acciones.className = 'acciones';
+            botonDetalles.type = 'button';
+            botonDetalles.className = 'btn btn-detalles';
+            botonDetalles.dataset.bsToggle = 'modal';
+            botonDetalles.dataset.bsTarget = '#modalDetalles';
+            Object.assign(botonDetalles.dataset, datos);
+            iconoDetalles.className = 'bi bi-eye';
+            botonDetalles.append(iconoDetalles, document.createTextNode(' Detalles'));
+
+            enlaceEditar.href = `editar.php?id=${encodeURIComponent(receta.id)}`;
+            enlaceEditar.className = 'btn btn-editar';
+            enlaceEditar.title = 'Editar receta';
+            iconoEditar.className = 'bi bi-pencil-square';
+            enlaceEditar.appendChild(iconoEditar);
+            acciones.append(botonDetalles, enlaceEditar);
+
+            if (esAdministrador) {
+                const formulario = document.createElement('form');
+                const idInput = document.createElement('input');
+                const botonEliminar = document.createElement('button');
+                const iconoEliminar = document.createElement('i');
+
+                formulario.action = '../../scripts/procesar_bajas_recetas.php';
+                formulario.method = 'POST';
+                formulario.className = 'd-inline';
+                formulario.onsubmit = function () {
+                    return confirm('¿Estás seguro de eliminar esta receta?');
+                };
+
+                idInput.type = 'hidden';
+                idInput.name = 'ID_Receta';
+                idInput.value = receta.id;
+                botonEliminar.type = 'submit';
+                botonEliminar.className = 'btn btn-eliminar';
+                botonEliminar.title = 'Eliminar receta';
+                iconoEliminar.className = 'bi bi-trash3';
+                botonEliminar.appendChild(iconoEliminar);
+                formulario.append(idInput, botonEliminar);
+                acciones.appendChild(formulario);
+            }
+
+            celdaAcciones.appendChild(acciones);
+            fila.appendChild(celdaAcciones);
+
+            return fila;
+
+        }
+
+        async function cargarRecetas() {
+
+            try {
+
+                mensajeCarga.className = 'alert alert-info';
+                mensajeCarga.textContent = 'Cargando recetas...';
+                mensajeCarga.style.display = 'block';
+
+                const [respuesta] = await Promise.all([
+                    fetch('../../scripts/obtener_recetas.php'),
+                    new Promise(resolve => setTimeout(resolve, 500))
+                ]);
+
+                if (!respuesta.ok) {
+                    throw new Error('No fue posible obtener las recetas.');
+                }
+
+                const resultado = await respuesta.json();
+
+                if (!resultado.success) {
+                    throw new Error(resultado.mensaje || 'Error al consultar recetas.');
+                }
+
+                tablaRecetas.replaceChildren();
+
+                if (resultado.recetas.length === 0) {
+                    const filaVacia = document.createElement('tr');
+                    const mensaje = crearCelda('No hay recetas registradas.', 'text-center py-4');
+                    filaVacia.dataset.emptyState = 'true';
+                    mensaje.colSpan = 7;
+                    filaVacia.appendChild(mensaje);
+                    tablaRecetas.appendChild(filaVacia);
+                } else {
+                    resultado.recetas.forEach(function (receta) {
+                        tablaRecetas.appendChild(crearFilaReceta(receta));
+                    });
+                }
+
+                totalRecetas.textContent = resultado.recetas.length;
+                registrosVisibles.textContent = resultado.recetas.length;
+                mensajeCarga.style.display = 'none';
+                aplicarFiltroRecetas();
+            } catch (error) {
+
+                console.error(error);
+
+                mensajeCarga.className = 'alert alert-danger';
+                mensajeCarga.textContent = error.message;
+                tablaRecetas.replaceChildren();
+                totalRecetas.textContent = '0';
+                registrosVisibles.textContent = '0';
+            }
+
+        }
+
+        cargarRecetas();
 
 
     </script>

@@ -5,7 +5,6 @@ session_start();
 // Cargar el autoload
 require_once __DIR__ . '/../../../backend/config/autoload.php';
 
-use App\facade\FarmaciaFacade;
 use App\Middleware\AuthMiddleware;
 
 // Proteger el listado
@@ -17,23 +16,6 @@ AuthMiddleware::requireRole(
 // Identificar si el usuario es administrador
 $esAdministrador = ($_SESSION['rol'] ?? '') === 'Administrador';
 
-// Obtener los médicos de la base de datos
-try {
-
-    // Crear la fachada
-    $farmacia = new FarmaciaFacade();
-
-    // Consultar todos los médicos
-    $medicos = $farmacia->listarMedicos();
-
-    $errorListado = null;
-
-} catch (Throwable $e) {
-
-    $medicos = [];
-    $errorListado = $e->getMessage();
-
-}
 
 // Tipo de mensaje permitido
 $tipoMensaje = $_SESSION['tipo_mensaje'] ?? 'info';
@@ -139,15 +121,10 @@ if (!in_array($tipoMensaje, ['success', 'danger', 'warning', 'info'], true)) {
             <?php endif; ?>
 
 
-            <!-- ERROR DE CONSULTA -->
-            <?php if ($errorListado !== null): ?>
-
-                <div class="alert alert-danger" role="alert">
-                    No fue posible consultar los médicos:
-                    <?= htmlspecialchars($errorListado, ENT_QUOTES, 'UTF-8') ?>
-                </div>
-
-            <?php endif; ?>
+            <div id="mensajeCarga" class="alert alert-info">
+                <i class="bi bi-arrow-repeat"></i>
+                Cargando médicos...
+            </div>
 
 
             <!-- ENCABEZADO -->
@@ -244,8 +221,8 @@ if (!in_array($tipoMensaje, ['success', 'danger', 'warning', 'info'], true)) {
 
                     <span class="total-registros">
                         <i class="bi bi-person-badge"></i>
-                        Médicos registrados: <?= count($medicos) ?>
-                    </span>
+                        Médicos registrados: <span id="totalMedicos">0
+                        </span>
 
                 </div>
 
@@ -269,158 +246,7 @@ if (!in_array($tipoMensaje, ['success', 'danger', 'warning', 'info'], true)) {
                             </thead>
 
                             <tbody id="tablaMedicos">
-
-                                <?php if (count($medicos) > 0): ?>
-
-                                    <?php foreach ($medicos as $medico): ?>
-
-                                        <?php
-                                        // Obtener los datos del médico
-                                        $id = $medico->getIdMedico();
-                                        $ssn = $medico->getSSN();
-                                        $nombre = $medico->getNombre();
-                                        $primerAp = $medico->getPrimerAp();
-                                        $segundoAp = $medico->getSegundoApe();
-                                        $especialidad = $medico->getEspecialidad();
-                                        $experiencia = $medico->getAñosExperiencia();
-
-                                        // Iniciales para el avatar
-                                        $iniciales = strtoupper(
-                                            substr($nombre, 0, 1) .
-                                            substr($primerAp, 0, 1)
-                                        );
-                                        ?>
-
-                                        <tr
-                                            data-id="<?= htmlspecialchars((string)$id, ENT_QUOTES, 'UTF-8') ?>"
-                                            data-nombre="<?= htmlspecialchars($nombre, ENT_QUOTES, 'UTF-8') ?>"
-                                            data-primer-ap="<?= htmlspecialchars($primerAp, ENT_QUOTES, 'UTF-8') ?>"
-                                            data-segundo-ap="<?= htmlspecialchars($segundoAp, ENT_QUOTES, 'UTF-8') ?>"
-                                            data-ssn="<?= htmlspecialchars($ssn, ENT_QUOTES, 'UTF-8') ?>"
-                                            data-especialidad="<?= htmlspecialchars($especialidad, ENT_QUOTES, 'UTF-8') ?>"
-                                            data-experiencia="<?= htmlspecialchars((string)$experiencia, ENT_QUOTES, 'UTF-8') ?>"
-                                        >
-
-                                            <td>
-                                                <?= htmlspecialchars((string)$id, ENT_QUOTES, 'UTF-8') ?>
-                                            </td>
-
-                                            <td>
-
-                                                <div class="medico-nombre">
-
-                                                    <div class="avatar-medico">
-                                                        <?= htmlspecialchars($iniciales, ENT_QUOTES, 'UTF-8') ?>
-                                                    </div>
-
-                                                    <div>
-                                                        <strong>
-                                                            <?= htmlspecialchars($nombre . ' ' . $primerAp, ENT_QUOTES, 'UTF-8') ?>
-                                                        </strong>
-
-                                                        <small>
-                                                            <?= htmlspecialchars($segundoAp, ENT_QUOTES, 'UTF-8') ?>
-                                                        </small>
-                                                    </div>
-
-                                                </div>
-
-                                            </td>
-
-                                            <td>
-                                                <?= htmlspecialchars($ssn, ENT_QUOTES, 'UTF-8') ?>
-                                            </td>
-
-                                            <td>
-                                                <span class="especialidad">
-                                                    <?= htmlspecialchars($especialidad, ENT_QUOTES, 'UTF-8') ?>
-                                                </span>
-                                            </td>
-
-                                            <td>
-                                                <?= htmlspecialchars((string)$experiencia, ENT_QUOTES, 'UTF-8') ?>
-                                                años
-                                            </td>
-
-                                            <td>
-
-                                                <div class="acciones">
-
-                                                    <!-- BOTÓN DETALLES -->
-                                                    <button
-                                                        type="button"
-                                                        class="btn btn-detalles"
-                                                        data-bs-toggle="modal"
-                                                        data-bs-target="#modalDetalles"
-                                                        data-id="<?= htmlspecialchars((string)$id, ENT_QUOTES, 'UTF-8') ?>"
-                                                        data-ssn="<?= htmlspecialchars($ssn, ENT_QUOTES, 'UTF-8') ?>"
-                                                        data-nombre="<?= htmlspecialchars($nombre, ENT_QUOTES, 'UTF-8') ?>"
-                                                        data-primer-ap="<?= htmlspecialchars($primerAp, ENT_QUOTES, 'UTF-8') ?>"
-                                                        data-segundo-ap="<?= htmlspecialchars($segundoAp, ENT_QUOTES, 'UTF-8') ?>"
-                                                        data-especialidad="<?= htmlspecialchars($especialidad, ENT_QUOTES, 'UTF-8') ?>"
-                                                        data-experiencia="<?= htmlspecialchars((string)$experiencia, ENT_QUOTES, 'UTF-8') ?>"
-                                                    >
-                                                        <i class="bi bi-eye"></i>
-                                                        Detalles
-                                                    </button>
-
-
-                                                    <!-- BOTÓN EDITAR -->
-                                                    <a
-                                                        href="editar.php?id=<?= urlencode((string)$id) ?>"
-                                                        class="btn btn-editar"
-                                                        title="Editar médico"
-                                                    >
-                                                        <i class="bi bi-pencil-square"></i>
-                                                    </a>
-
-
-                                                    <!-- FORMULARIO ELIMINAR: SOLO ADMINISTRADOR -->
-                                                    <?php if ($esAdministrador): ?>
-
-                                                        <form
-                                                            action="../../scripts/procesar_bajas_medicos.php"
-                                                            method="POST"
-                                                            class="d-inline"
-                                                            onsubmit="return confirm('¿Estás seguro de eliminar este médico?');"
-                                                        >
-
-                                                            <input
-                                                                type="hidden"
-                                                                name="id_Medico"
-                                                                value="<?= htmlspecialchars((string)$id, ENT_QUOTES, 'UTF-8') ?>"
-                                                            >
-
-                                                            <button
-                                                                type="submit"
-                                                                class="btn btn-eliminar"
-                                                                title="Eliminar médico"
-                                                            >
-                                                                <i class="bi bi-trash3"></i>
-                                                            </button>
-
-                                                        </form>
-
-                                                    <?php endif; ?>
-
-                                                </div>
-
-                                            </td>
-
-                                        </tr>
-
-                                    <?php endforeach; ?>
-
-                                <?php else: ?>
-
-                                    <tr data-empty-state="true">
-                                        <td colspan="6" class="text-center py-4">
-                                            No hay médicos registrados.
-                                        </td>
-                                    </tr>
-
-                                <?php endif; ?>
-
+                                <!-- Los médicos se cargarán mediante fetch() -->
                             </tbody>
 
                         </table>
@@ -432,7 +258,7 @@ if (!in_array($tipoMensaje, ['success', 'danger', 'warning', 'info'], true)) {
                     <div class="tabla-pie">
 
                         <span>
-                            Mostrando <?= count($medicos) ?> médicos
+                            Mostrando <strong id="registrosVisibles">0</strong> médicos
                         </span>
 
                     </div>
@@ -554,39 +380,276 @@ if (!in_array($tipoMensaje, ['success', 'danger', 'warning', 'info'], true)) {
     <!-- FUNCIONALIDAD CON UMBRELLA JS -->
     <script>
 
-    /* ==========================================
-       BUSCADOR, FILTROS Y DETALLES DE MÉDICOS
-    ========================================== */
+        const esAdministrador = <?= $esAdministrador ? 'true' : 'false' ?>;
+        /* ==========================================
+        CONSULTAR MÉDICOS CON FETCH
+        ========================================== */
 
-    // Obtener los elementos principales
-    const buscador = document.getElementById('buscarMedico');
-    const filtro = document.getElementById('filtroMedico');
-    const botonLimpiar = document.getElementById('limpiarFiltros');
-    const tabla = document.getElementById('tablaMedicos');
-    const modalDetalles = document.getElementById('modalDetalles');
+        const totalMedicos = document.getElementById('totalMedicos');
+        const registrosVisibles = document.getElementById('registrosVisibles');
+        const mensajeCarga = document.getElementById('mensajeCarga');
+
+        async function cargarMedicos() {
+
+            try {
+
+                mensajeCarga.className = 'alert alert-info';
+                mensajeCarga.textContent = 'Cargando médicos...';
+                mensajeCarga.style.display = 'block';
+
+                const [respuesta] = await Promise.all([
+                    fetch('../../scripts/obtener_medicos.php'),
+
+                    new Promise(resolve => setTimeout(resolve, 500))
+                ]);
+
+                if (!respuesta.ok) {
+                    throw new Error('No fue posible obtener los médicos.');
+                }
+
+                const datos = await respuesta.json();
+
+                if (!datos.success) {
+                    throw new Error(datos.mensaje || 'Error al consultar médicos.');
+                }
+
+                // Limpiar tabla
+                tabla.innerHTML = '';
+
+                // Actualizar contador
+                totalMedicos.textContent = datos.medicos.length;
+
+                // Si no existen médicos
+                if (datos.medicos.length === 0) {
+
+                    tabla.innerHTML = `
+                        <tr data-empty-state="true">
+                            <td colspan="6" class="text-center py-4">
+                                No hay médicos registrados.
+                            </td>
+                        </tr>
+                    `;
+
+                    registrosVisibles.textContent = '0';
+                    mensajeCarga.style.display = 'none';
+                    return;
+                }
+
+                // Crear filas
+                datos.medicos.forEach(medico => {
+
+                    const fila = document.createElement('tr');
+
+                    // Datos para los filtros
+                    fila.dataset.id = medico.id;
+                    fila.dataset.nombre = medico.nombre;
+                    fila.dataset.primerAp = medico.primerAp;
+                    fila.dataset.segundoAp = medico.segundoAp;
+                    fila.dataset.ssn = medico.ssn;
+                    fila.dataset.especialidad = medico.especialidad;
+                    fila.dataset.experiencia = medico.experiencia;
+
+                    const iniciales = (
+                        (medico.nombre[0] || '') +
+                        (medico.primerAp[0] || '')
+                    ).toUpperCase();
+
+                    // Primera celda: ID
+                    const celdaId = document.createElement('td');
+                    celdaId.textContent = medico.id;
+
+                    // Segunda celda: Nombre y avatar
+                    const celdaNombre = document.createElement('td');
+
+                    const contenedorNombre = document.createElement('div');
+                    contenedorNombre.className = 'medico-nombre';
+
+                    const avatar = document.createElement('div');
+                    avatar.className = 'avatar-medico';
+                    avatar.textContent = iniciales;
+
+                    const informacion = document.createElement('div');
+
+                    const nombre = document.createElement('strong');
+                    nombre.textContent = `${medico.nombre} ${medico.primerAp}`;
+
+                    const apellido = document.createElement('small');
+                    apellido.textContent = medico.segundoAp;
+
+                    informacion.append(nombre, apellido);
+                    contenedorNombre.append(avatar, informacion);
+                    celdaNombre.append(contenedorNombre);
+
+                    // Tercera celda: SSN
+                    const celdaSSN = document.createElement('td');
+                    celdaSSN.textContent = medico.ssn;
+
+                    // Cuarta celda: Especialidad
+                    const celdaEspecialidad = document.createElement('td');
+
+                    const etiqueta = document.createElement('span');
+                    etiqueta.className = 'especialidad';
+                    etiqueta.textContent = medico.especialidad;
+
+                    celdaEspecialidad.append(etiqueta);
+
+                    // Quinta celda: Experiencia
+                    const celdaExperiencia = document.createElement('td');
+                    celdaExperiencia.textContent = `${medico.experiencia} años`;
+
+                    // Sexta celda: Acciones
+                    const celdaAcciones = document.createElement('td');
+
+                    const acciones = document.createElement('div');
+                    acciones.className = 'acciones';
+
+                    // Botón detalles
+                    const botonDetalles = document.createElement('button');
+
+                    botonDetalles.type = 'button';
+                    botonDetalles.className = 'btn btn-detalles';
+                    botonDetalles.dataset.bsToggle = 'modal';
+                    botonDetalles.dataset.bsTarget = '#modalDetalles';
+
+                    botonDetalles.dataset.id = medico.id;
+                    botonDetalles.dataset.ssn = medico.ssn;
+                    botonDetalles.dataset.nombre = medico.nombre;
+                    botonDetalles.dataset.primerAp = medico.primerAp;
+                    botonDetalles.dataset.segundoAp = medico.segundoAp;
+                    botonDetalles.dataset.especialidad = medico.especialidad;
+                    botonDetalles.dataset.experiencia = medico.experiencia;
+
+                    const iconoDetalles = document.createElement('i');
+                    iconoDetalles.className = 'bi bi-eye';
+
+                    botonDetalles.append(iconoDetalles, document.createTextNode(' Detalles'));
+
+                    // Botón editar
+                    const botonEditar = document.createElement('a');
+
+                    botonEditar.href = `editar.php?id=${encodeURIComponent(medico.id)}`;
+                    botonEditar.className = 'btn btn-editar';
+                    botonEditar.title = 'Editar médico';
+
+                    const iconoEditar = document.createElement('i');
+                    iconoEditar.className = 'bi bi-pencil-square';
+
+                    botonEditar.append(iconoEditar);
+
+                    acciones.append(botonDetalles, botonEditar);
+
+                    // Eliminar: únicamente administradores
+                    if (esAdministrador) {
+
+                        const formulario = document.createElement('form');
+
+                        formulario.action = '../../scripts/procesar_bajas_medicos.php';
+                        formulario.method = 'POST';
+                        formulario.className = 'd-inline';
+
+                        const idOculto = document.createElement('input');
+
+                        idOculto.type = 'hidden';
+                        idOculto.name = 'id_Medico';
+                        idOculto.value = medico.id;
+
+                        const botonEliminar = document.createElement('button');
+
+                        botonEliminar.type = 'submit';
+                        botonEliminar.className = 'btn btn-eliminar';
+                        botonEliminar.title = 'Eliminar médico';
+
+                        const iconoEliminar = document.createElement('i');
+                        iconoEliminar.className = 'bi bi-trash3';
+
+                        botonEliminar.append(iconoEliminar);
+
+                        formulario.append(idOculto, botonEliminar);
+
+                        // Confirmación de eliminación
+                        formulario.addEventListener('submit', function(evento) {
+
+                            if (!confirm('¿Estás seguro de eliminar este médico?')) {
+                                evento.preventDefault();
+                            }
+
+                        });
+
+                        acciones.append(formulario);
+
+                    }
+
+                    celdaAcciones.append(acciones);
+
+                    // Agregar celdas a la fila
+                    fila.append(
+                        celdaId,
+                        celdaNombre,
+                        celdaSSN,
+                        celdaEspecialidad,
+                        celdaExperiencia,
+                        celdaAcciones
+                    );
+
+                    tabla.append(fila);
+
+                });
+
+                mensajeCarga.style.display = 'none';
+
+                // Aplicar filtros actuales
+                aplicarFiltro();
+
+            } catch (error) {
+
+                console.error(error);
+
+                mensajeCarga.className = 'alert alert-danger';
+                mensajeCarga.textContent = error.message;
+
+                tabla.innerHTML = '';
+
+                totalMedicos.textContent = '0';
+                registrosVisibles.textContent = '0';
+
+            }
+
+        }
 
 
-    // ==========================================
-    // NORMALIZAR TEXTO
-    // Permite buscar sin importar acentos o mayúsculas
-    // ==========================================
+        /* ==========================================
+        BUSCADOR, FILTROS Y DETALLES DE MÉDICOS
+        ========================================== */
 
-    function normalizarTexto(texto) {
-
-        return texto
-            .normalize('NFD')
-            .replace(/[\u0300-\u036f]/g, '')
-            .toLowerCase()
-            .trim();
-
-    }
+        // Obtener los elementos principales
+        const buscador = document.getElementById('buscarMedico');
+        const filtro = document.getElementById('filtroMedico');
+        const botonLimpiar = document.getElementById('limpiarFiltros');
+        const tabla = document.getElementById('tablaMedicos');
+        const modalDetalles = document.getElementById('modalDetalles');
 
 
-    // ==========================================
-    // APLICAR BÚSQUEDA Y FILTROS
-    // ==========================================
+        // ==========================================
+        // NORMALIZAR TEXTO
+        // Permite buscar sin importar acentos o mayúsculas
+        // ==========================================
 
-    function aplicarFiltro() {
+        function normalizarTexto(texto) {
+
+            return texto
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .toLowerCase()
+                .trim();
+
+        }
+
+
+        // ==========================================
+        // APLICAR BÚSQUEDA Y FILTROS
+        // ==========================================
+
+        function aplicarFiltro() {
 
         const texto = normalizarTexto(buscador.value);
         const campo = filtro.value;
@@ -595,35 +658,34 @@ if (!in_array($tipoMensaje, ['success', 'danger', 'warning', 'info'], true)) {
             return;
         }
 
-        // Umbrella JS recorre las filas de la tabla
+        let visibles = 0;
+
         u('#tablaMedicos tr').each(function (fila) {
 
-            // Mantener visible el mensaje cuando no hay registros
             if (fila.dataset.emptyState === 'true') {
-                fila.style.display = '';
                 return;
             }
 
             const datos = fila.dataset;
             let contenido = '';
 
-            // Si no se selecciona campo, buscar en toda la fila
             if (campo === '') {
-
                 contenido = fila.textContent;
-
             } else {
-
-                // Buscar únicamente en el campo seleccionado
                 contenido = datos[campo] || '';
-
             }
 
             const coincide = normalizarTexto(contenido).includes(texto);
 
             fila.style.display = coincide ? '' : 'none';
 
+            if (coincide) {
+                visibles++;
+            }
+
         });
+
+        registrosVisibles.textContent = visibles;
 
     }
 
@@ -712,6 +774,7 @@ if (!in_array($tipoMensaje, ['success', 'danger', 'warning', 'info'], true)) {
         });
 
     }
+    cargarMedicos();
 
     </script>
 

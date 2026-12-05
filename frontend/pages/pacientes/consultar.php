@@ -2,51 +2,17 @@
 
 session_start();
 
-// Cargar el autoload
 require_once __DIR__ . '/../../../backend/config/autoload.php';
 
-use App\facade\FarmaciaFacade;
 use App\Middleware\AuthMiddleware;
 
-// Proteger el dashboard
 AuthMiddleware::requireRole(
     ['Administrador', 'Empleado'],
     '../login.php'
 );
 
-// Identificar si el usuario es administrador
 $esAdministrador = ($_SESSION['rol'] ?? '') === 'Administrador';
-
-$errorListado = null;
-$medicosPorId = [];
-
-try {
-
-    // Crear la fachada
-    $farmacia = new FarmaciaFacade();
-
-    // Obtener pacientes y médicos
-    $pacientes = $farmacia->listarPacientes();
-    $medicos = $farmacia->listarMedicos();
-
-    // Crear relación de médicos por ID
-    foreach ($medicos as $medico) {
-
-        $id = $medico->getIdMedico();
-
-        $nombreCompleto = $medico->getNombre() . ' ' .
-                          $medico->getPrimerAp() . ' ' .
-                          $medico->getSegundoApe();
-
-        $medicosPorId[$id] = trim($nombreCompleto);
-    }
-
-} catch (Throwable $e) {
-
-    $pacientes = [];
-    $errorListado = $e->getMessage();
-
-}
+$pacientes = [];
 
 // Tipo de mensaje permitido
 $tipoMensaje = $_SESSION['tipo_mensaje'] ?? 'info';
@@ -152,15 +118,10 @@ if (!in_array($tipoMensaje, ['success', 'danger', 'warning', 'info'], true)) {
             <?php endif; ?>
 
 
-            <!-- ERROR DE CONSULTA -->
-            <?php if ($errorListado !== null): ?>
-
-                <div class="alert alert-danger" role="alert">
-                    No fue posible consultar los pacientes:
-                    <?= htmlspecialchars($errorListado, ENT_QUOTES, 'UTF-8') ?>
-                </div>
-
-            <?php endif; ?>
+            <div id="mensajeCarga" class="alert alert-info">
+                <i class="bi bi-arrow-repeat"></i>
+                Cargando pacientes...
+            </div>
 
 
             <!-- ENCABEZADO -->
@@ -256,7 +217,7 @@ if (!in_array($tipoMensaje, ['success', 'danger', 'warning', 'info'], true)) {
 
                     <span class="total-registros">
                         <i class="bi bi-people"></i>
-                        Pacientes registrados: <?= count($pacientes) ?>
+                        Pacientes registrados: <span id="totalPacientes">0</span>
                     </span>
 
                 </div>
@@ -456,11 +417,7 @@ if (!in_array($tipoMensaje, ['success', 'danger', 'warning', 'info'], true)) {
 
                                 <?php else: ?>
 
-                                    <tr data-empty-state="true">
-                                        <td colspan="7" class="text-center py-4">
-                                            No hay pacientes registrados.
-                                        </td>
-                                    </tr>
+                                    <!-- La tabla se completa desde obtener_pacientes.php -->
 
                                 <?php endif; ?>
 
@@ -475,7 +432,7 @@ if (!in_array($tipoMensaje, ['success', 'danger', 'warning', 'info'], true)) {
                     <div class="tabla-pie">
 
                         <span>
-                            Mostrando <?= count($pacientes) ?> pacientes
+                            Mostrando <strong id="registrosVisibles">0</strong> pacientes
                         </span>
 
                     </div>
@@ -763,6 +720,187 @@ if (!in_array($tipoMensaje, ['success', 'danger', 'warning', 'info'], true)) {
             return confirm(mensaje);
 
         }
+
+        const esAdministrador = <?= json_encode($esAdministrador) ?>;
+        const totalPacientes = document.getElementById('totalPacientes');
+        const registrosVisibles = document.getElementById('registrosVisibles');
+        const mensajeCarga = document.getElementById('mensajeCarga');
+
+        function crearCelda(texto, clase) {
+
+            const celda = document.createElement('td');
+
+            if (clase) celda.className = clase;
+            celda.textContent = texto;
+
+            return celda;
+
+        }
+
+        function crearFilaPaciente(paciente) {
+
+            const fila = document.createElement('tr');
+            const nombreCompleto = `${paciente.nombre} ${paciente.primerAp}`.trim();
+            const iniciales = `${paciente.nombre.charAt(0)}${paciente.primerAp.charAt(0)}`.toUpperCase();
+            const datos = {
+                id: paciente.id,
+                nombre: paciente.nombre,
+                primerAp: paciente.primerAp,
+                segundoAp: paciente.segundoAp,
+                ssn: paciente.ssn,
+                edad: paciente.edad,
+                medico: paciente.medico,
+                calle: paciente.calle,
+                numero: paciente.numero,
+                colonia: paciente.colonia,
+                codigoPostal: paciente.codigoPostal,
+                recetas: paciente.recetas
+            };
+
+            Object.assign(fila.dataset, datos);
+            fila.appendChild(crearCelda(paciente.id));
+
+            const celdaNombre = document.createElement('td');
+            const contenedorNombre = document.createElement('div');
+            const avatar = document.createElement('div');
+            const textoNombre = document.createElement('div');
+            const nombre = document.createElement('strong');
+            const apellido = document.createElement('small');
+
+            contenedorNombre.className = 'medico-nombre';
+            avatar.className = 'avatar-medico';
+            avatar.textContent = iniciales;
+            nombre.textContent = nombreCompleto;
+            apellido.textContent = paciente.segundoAp;
+            textoNombre.append(nombre, apellido);
+            contenedorNombre.append(avatar, textoNombre);
+            celdaNombre.appendChild(contenedorNombre);
+            fila.appendChild(celdaNombre);
+
+            fila.appendChild(crearCelda(paciente.ssn));
+            fila.appendChild(crearCelda(`${paciente.edad} años`));
+            fila.appendChild(crearCelda(paciente.medico));
+
+            const celdaRecetas = crearCelda('', 'text-center');
+            const insignia = document.createElement('span');
+            insignia.className = 'badge bg-primary';
+            insignia.textContent = `${paciente.recetas} ${paciente.recetas === 1 ? 'receta' : 'recetas'}`;
+            celdaRecetas.appendChild(insignia);
+            fila.appendChild(celdaRecetas);
+
+            const celdaAcciones = document.createElement('td');
+            const acciones = document.createElement('div');
+            const botonDetalles = document.createElement('button');
+            const iconoDetalles = document.createElement('i');
+            const enlaceEditar = document.createElement('a');
+            const iconoEditar = document.createElement('i');
+
+            acciones.className = 'acciones';
+            botonDetalles.type = 'button';
+            botonDetalles.className = 'btn btn-detalles';
+            botonDetalles.dataset.bsToggle = 'modal';
+            botonDetalles.dataset.bsTarget = '#modalDetalles';
+            Object.assign(botonDetalles.dataset, datos);
+            iconoDetalles.className = 'bi bi-eye';
+            botonDetalles.append(iconoDetalles, document.createTextNode(' Detalles'));
+
+            enlaceEditar.href = `editar.php?id=${encodeURIComponent(paciente.id)}`;
+            enlaceEditar.className = 'btn btn-editar';
+            enlaceEditar.title = 'Editar paciente';
+            iconoEditar.className = 'bi bi-pencil-square';
+            enlaceEditar.appendChild(iconoEditar);
+            acciones.append(botonDetalles, enlaceEditar);
+
+            if (esAdministrador) {
+                const formulario = document.createElement('form');
+                const idInput = document.createElement('input');
+                const botonEliminar = document.createElement('button');
+                const iconoEliminar = document.createElement('i');
+
+                formulario.action = '../../scripts/procesar_bajas_pacientes.php';
+                formulario.method = 'POST';
+                formulario.className = 'd-inline';
+                formulario.addEventListener('submit', function (evento) {
+                    if (!confirmarEliminacion(Number(paciente.recetas), nombreCompleto)) {
+                        evento.preventDefault();
+                    }
+                });
+
+                idInput.type = 'hidden';
+                idInput.name = 'id_Paciente';
+                idInput.value = paciente.id;
+                botonEliminar.type = 'submit';
+                botonEliminar.className = 'btn btn-eliminar';
+                botonEliminar.title = 'Eliminar paciente';
+                iconoEliminar.className = 'bi bi-trash3';
+                botonEliminar.appendChild(iconoEliminar);
+                formulario.append(idInput, botonEliminar);
+                acciones.appendChild(formulario);
+            }
+
+            celdaAcciones.appendChild(acciones);
+            fila.appendChild(celdaAcciones);
+
+            return fila;
+
+        }
+
+        async function cargarPacientes() {
+
+            try {
+
+                mensajeCarga.className = 'alert alert-info';
+                mensajeCarga.textContent = 'Cargando pacientes...';
+                mensajeCarga.style.display = 'block';
+
+                const [respuesta] = await Promise.all([
+                    fetch('../../scripts/obtener_pacientes.php'),
+                    new Promise(resolve => setTimeout(resolve, 500))
+                ]);
+
+                if (!respuesta.ok) {
+                    throw new Error('No fue posible obtener los pacientes.');
+                }
+
+                const resultado = await respuesta.json();
+
+                if (!resultado.success) {
+                    throw new Error(resultado.mensaje || 'Error al consultar pacientes.');
+                }
+
+                tablaPacientes.replaceChildren();
+
+                if (resultado.pacientes.length === 0) {
+                    const filaVacia = document.createElement('tr');
+                    const mensaje = crearCelda('No hay pacientes registrados.', 'text-center py-4');
+                    filaVacia.dataset.emptyState = 'true';
+                    mensaje.colSpan = 7;
+                    filaVacia.appendChild(mensaje);
+                    tablaPacientes.appendChild(filaVacia);
+                } else {
+                    resultado.pacientes.forEach(function (paciente) {
+                        tablaPacientes.appendChild(crearFilaPaciente(paciente));
+                    });
+                }
+
+                totalPacientes.textContent = resultado.pacientes.length;
+                registrosVisibles.textContent = resultado.pacientes.length;
+                mensajeCarga.style.display = 'none';
+                aplicarFiltroPacientes();
+            } catch (error) {
+
+                console.error(error);
+
+                mensajeCarga.className = 'alert alert-danger';
+                mensajeCarga.textContent = error.message;
+                tablaPacientes.replaceChildren();
+                totalPacientes.textContent = '0';
+                registrosVisibles.textContent = '0';
+            }
+
+        }
+
+        cargarPacientes();
 
     </script>
 
