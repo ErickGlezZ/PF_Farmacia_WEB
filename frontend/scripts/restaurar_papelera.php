@@ -9,11 +9,11 @@ use App\Middleware\AuthMiddleware;
 
 AuthMiddleware::requireRole(
     ['Administrador'],
-    '../pages/login.php'
+    '/PF_Farmacia_WEB/login'
 );
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header('Location: ../pages/papelera.php');
+    header('Location: /PF_Farmacia_WEB/papelera');
     exit;
 }
 
@@ -25,7 +25,7 @@ if (
     $_SESSION['mensaje'] = 'El registro seleccionado no es válido.';
     $_SESSION['tipo_mensaje'] = 'danger';
 
-    header('Location: ../pages/papelera.php');
+    header('Location: /PF_Farmacia_WEB/papelera');
     exit;
 }
 
@@ -36,7 +36,7 @@ if (!$idUsuario || !$nombreUsuario) {
     $_SESSION['mensaje'] = 'No se pudo identificar al usuario autenticado.';
     $_SESSION['tipo_mensaje'] = 'danger';
 
-    header('Location: ../pages/papelera.php');
+    header('Location: /PF_Farmacia_WEB/papelera');
     exit;
 }
 
@@ -65,5 +65,5 @@ try {
     $_SESSION['tipo_mensaje'] = 'danger';
 }
 
-header('Location: ../pages/papelera.php');
+header('Location: /PF_Farmacia_WEB/papelera');
 exit;

@@ -8,7 +8,7 @@ use App\facade\FarmaciaFacade;
 // Solamente el administrador puede entrar.
 AuthMiddleware::requireRole(
     ['Administrador'],
-    '../login.php'
+    '/PF_Farmacia_WEB/login'
 );
 
 // Obtener usuarios.
@@ -143,7 +143,7 @@ try {
 
         <div class="d-flex gap-2">
 
-            <a href="../dashboard.php" class="btn btn-outline-secondary">
+            <a href="/PF_Farmacia_WEB/dashboard" class="btn btn-outline-secondary">
                 <i class="bi bi-arrow-left"></i>
                 Volver
             </a>
@@ -276,7 +276,7 @@ try {
                                             </a>
 
                                             <form
-                                                action="../../scripts/procesar_estado_usuarios.php"
+                                                action="/PF_Farmacia_WEB/frontend/scripts/procesar_estado_usuarios.php"
                                                 method="POST"
                                                 class="d-inline"
                                                 onsubmit="return confirm('¿Deseas cambiar el estado de esta cuenta?');"

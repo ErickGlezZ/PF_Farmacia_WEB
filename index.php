@@ -16,7 +16,7 @@ session_start();
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" rel="stylesheet">
 
     <!-- CSS personalizado -->
-    <link rel="stylesheet" href="frontend/css/landing.css">
+    <link rel="stylesheet" href="/PF_Farmacia_WEB/frontend/css/landing.css">
 
     <!-- Tipografía -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -52,7 +52,7 @@ session_start();
                     <a class="nav-link-custom" href="#modulos">Módulos</a>
                     <a class="nav-link-custom" href="#beneficios">Beneficios</a>
 
-                    <a href="frontend/pages/login.php" class="btn btn-login">
+                    <a href="/PF_Farmacia_WEB/login" class="btn btn-login">
                         Iniciar sesión
                     </a>
 
@@ -75,7 +75,7 @@ session_start();
                         <a href="#modulos" @click="abierto = false">Módulos</a>
                         <a href="#beneficios" @click="abierto = false">Beneficios</a>
                         
-                        <a href="frontend/pages/login.php" class="mobile-login">
+                        <a href="/PF_Farmacia_WEB/login" class="mobile-login">
                             Iniciar sesión
                             <i class="bi bi-arrow-right"></i>
                         </a>
@@ -118,7 +118,7 @@ session_start();
                             </p>
 
                             <div class="hero-buttons">
-                                <a href="frontend/pages/login.php" class="btn btn-primary-custom">
+                                <a href="/PF_Farmacia_WEB/login" class="btn btn-primary-custom">
                                     Acceder al sistema
                                     <i class="bi bi-arrow-up-right ms-2"></i>
                                 </a>
@@ -574,7 +574,7 @@ session_start();
                         organizada de administrar tu información.
                     </p>
 
-                    <a href="frontend/pages/login.php" class="btn btn-cta">
+                    <a href="/PF_Farmacia_WEB/login" class="btn btn-cta">
                         Iniciar sesión
                         <i class="bi bi-arrow-right ms-2"></i>
                     </a>
@@ -619,7 +619,7 @@ session_start();
 
                 <div class="col-6 col-lg-2">
                     <h6>Plataforma</h6>
-                    <a href="frontend/pages/login.php">Iniciar sesión</a>
+                    <a href="/PF_Farmacia_WEB/login">Iniciar sesión</a>
                     <a href="#modulos">Médicos</a>
                     <a href="#modulos">Pacientes</a>
                     <a href="#modulos">Recetas</a>
@@ -631,7 +631,7 @@ session_start();
                         Ingresa a tu cuenta para administrar la información
                         de la plataforma.
                     </p>
-                    <a href="frontend/pages/login.php" class="footer-login">
+                    <a href="/PF_Farmacia_WEB/login" class="footer-login">
                         Acceder ahora <i class="bi bi-arrow-up-right"></i>
                     </a>
                 </div>

@@ -9,7 +9,7 @@ use App\Middleware\AuthMiddleware;
 
 AuthMiddleware::requireRole(
     ['Administrador'],
-    'login.php'
+    '/PF_Farmacia_WEB/login'
 );
 
 $filtro = $_GET['tipo'] ?? '';
@@ -98,7 +98,7 @@ function obtenerEtiqueta($tabla) {
     >
 
     <link
-        href="../css/dashboard.css"
+        href="/PF_Farmacia_WEB/frontend/css/dashboard.css"
         rel="stylesheet"
     >
 </head>
@@ -120,7 +120,7 @@ function obtenerEtiqueta($tabla) {
             </p>
         </div>
 
-        <a href="dashboard.php" class="btn btn-outline-secondary">
+        <a href="/PF_Farmacia_WEB/dashboard" class="btn btn-outline-secondary">
             <i class="bi bi-arrow-left"></i>
             Volver
         </a>
@@ -195,7 +195,7 @@ function obtenerEtiqueta($tabla) {
                         Filtrar
                     </button>
 
-                    <a href="papelera.php" class="btn btn-outline-secondary">
+                    <a href="/PF_Farmacia_WEB/papelera" class="btn btn-outline-secondary">
                         Limpiar
                     </a>
 
@@ -309,7 +309,7 @@ function obtenerEtiqueta($tabla) {
 
                                     <form
                                         method="POST"
-                                        action="../scripts/restaurar_papelera.php"
+                                        action="/PF_Farmacia_WEB/frontend/scripts/restaurar_papelera.php"
                                         onsubmit="return confirm('¿Deseas restaurar este registro?');"
                                     >
 

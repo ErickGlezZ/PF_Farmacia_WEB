@@ -273,7 +273,7 @@ if ($modoRestablecer) {
         <?php if ($modoRestablecer): ?>
 
             <form
-                action="../scripts/procesar_restaurar_password.php"
+                action="/PF_Farmacia_WEB/frontend/scripts/procesar_restaurar_password.php"
                 method="POST"
                 @submit="enviando = true"
             >
@@ -379,7 +379,7 @@ if ($modoRestablecer) {
         <?php else: ?>
 
             <form
-                action="../scripts/procesar_recuperacion.php"
+                action="/PF_Farmacia_WEB/frontend/scripts/procesar_recuperacion.php"
                 method="POST"
                 @submit="enviando = true"
             >
@@ -433,7 +433,7 @@ if ($modoRestablecer) {
         <?php endif; ?>
 
 
-        <a href="login.php" class="enlace-login">
+        <a href="/PF_Farmacia_WEB/login" class="enlace-login">
             <i class="bi bi-arrow-left me-1"></i>
             Volver al inicio de sesión
         </a>

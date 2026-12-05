@@ -8,7 +8,7 @@ use App\facade\FarmaciaFacade;
 // Solamente administrador.
 AuthMiddleware::requireRole(
     ['Administrador'],
-    '../login.php'
+    '/PF_Farmacia_WEB/login'
 );
 
 if (!isset($_GET['id']) || !ctype_digit($_GET['id'])) {
@@ -122,7 +122,7 @@ try {
         <div class="card-body p-4">
 
             <form
-                action="../../scripts/procesar_cambios_usuarios.php"
+                action="/PF_Farmacia_WEB/frontend/scripts/procesar_cambios_usuarios.php"
                 method="POST"
             >
 

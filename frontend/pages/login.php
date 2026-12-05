@@ -13,7 +13,7 @@ if (
     isset($_SESSION['id_usuario']) &&
     isset($_SESSION['usuario_autenticado'])
 ) {
-    header('Location: dashboard.php');
+    header('Location: /PF_Farmacia_WEB/dashboard');
     exit;
 }
 
@@ -53,7 +53,7 @@ if (empty($_SESSION['csrf_login'])) {
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <!-- CSS propio -->
-    <link rel="stylesheet" href="../css/login.css">
+    <link rel="stylesheet" href="/PF_Farmacia_WEB/frontend/css/login.css">
 
     <!-- Alpine.js -->
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
@@ -69,7 +69,7 @@ if (empty($_SESSION['csrf_login'])) {
         <!-- Panel informativo -->
         <section class="login-information">
 
-            <a href="../../index.php" class="brand">
+            <a href="/PF_Farmacia_WEB/" class="brand">
                 <span class="brand-icon">
                     <i class="bi bi-plus-lg"></i>
                 </span>
@@ -157,7 +157,7 @@ if (empty($_SESSION['csrf_login'])) {
                 <!-- Formulario de inicio de sesión -->
                 <form
                     method="POST"
-                    action="../scripts/procesar_login.php"
+                    action="/PF_Farmacia_WEB/frontend/scripts/procesar_login.php"
                     autocomplete="on"
                     x-data="{
                         mostrarPassword: false,
@@ -264,7 +264,7 @@ if (empty($_SESSION['csrf_login'])) {
 
 
                     <div class="forgot-password">
-                        <a href="recuperar_password.php">
+                        <a href="/PF_Farmacia_WEB/recuperar-password">
                             ¿Olvidaste tu contraseña?
                             <i class="bi bi-arrow-up-right"></i>
                         </a>
@@ -299,7 +299,7 @@ if (empty($_SESSION['csrf_login'])) {
 
 
                 <div class="back-home">
-                    <a href="../../index.php">
+                    <a href="/PF_Farmacia_WEB/">
                         <i class="bi bi-arrow-left"></i>
                         Volver al inicio
                     </a>
