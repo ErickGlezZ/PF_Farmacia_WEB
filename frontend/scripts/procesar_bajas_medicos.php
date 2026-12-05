@@ -31,15 +31,24 @@ if (!isset($_POST['id_Medico']) || !ctype_digit($_POST['id_Medico']) || (int)$_P
 
 try {
 
+    // Obtener la identidad del usuario autenticado
+    $idUsuario = $_SESSION['id_usuario'] ?? null;
+    $nombreUsuario = $_SESSION['usuario_autenticado'] ?? null;
+
     // Crear la fachada
     $farmacia = new FarmaciaFacade();
 
-    // Enviar el ID al controlador
-    $resultado = $farmacia->eliminarMedico((int)$_POST['id_Medico']);
+    // Ejecutar eliminación auditada
+    $resultado = $farmacia->eliminarMedico(
+        (int)$_POST['id_Medico'],
+        $idUsuario,
+        $nombreUsuario
+    );
 
     if ($resultado) {
 
-        $_SESSION['mensaje'] = "Médico eliminado exitosamente.";
+        $_SESSION['mensaje'] =
+            "Médico eliminado exitosamente. La operación quedó registrada en la auditoría.";
         $_SESSION['tipo_mensaje'] = "success";
 
     } else {
@@ -52,9 +61,12 @@ try {
     header("Location: ../pages/medicos/consultar.php");
     exit;
 
-} catch (Throwable $e) {
+} catch (\Throwable $e) {
 
-    $_SESSION['mensaje'] = $e->getMessage();
+    error_log('Error al eliminar médico: ' . $e->getMessage());
+
+    $_SESSION['mensaje'] =
+        "No fue posible eliminar el médico. La operación no se completó.";
     $_SESSION['tipo_mensaje'] = "danger";
 
     header("Location: ../pages/medicos/consultar.php");

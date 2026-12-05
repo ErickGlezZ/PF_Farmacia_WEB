@@ -53,13 +53,39 @@ class MedicoService {
     }
 
     // Eliminar médico
-    public function eliminarMedico($id) {
+    public function eliminarMedico($id, $idUsuario, $nombreUsuario) {
 
-        if (!is_numeric($id) || (int) $id <= 0 || (int) $id != $id) {
-            throw new \InvalidArgumentException("El ID no es válido.");
+        if (
+            !is_numeric($id) ||
+            (int)$id <= 0 ||
+            (string)(int)$id !== (string)$id
+        ) {
+            throw new \InvalidArgumentException(
+                "El ID del médico no es válido."
+            );
         }
 
-        return $this->medicoRepository->eliminar($id);
+        if (!is_numeric($idUsuario) || (int)$idUsuario <= 0) {
+            throw new \InvalidArgumentException(
+                "No se pudo identificar al usuario que realiza la eliminación."
+            );
+        }
+
+        if (
+            !is_string($nombreUsuario) ||
+            trim($nombreUsuario) === '' ||
+            mb_strlen($nombreUsuario, 'UTF-8') > 50
+        ) {
+            throw new \InvalidArgumentException(
+                "El nombre del usuario para la auditoría no es válido."
+            );
+        }
+
+        return $this->medicoRepository->eliminar(
+            (int)$id,
+            (int)$idUsuario,
+            trim($nombreUsuario)
+        );
     }
 
     // Buscar médicos por filtros

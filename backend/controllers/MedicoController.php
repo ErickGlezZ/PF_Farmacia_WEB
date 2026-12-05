@@ -27,8 +27,12 @@ class MedicoController {
         return $this->medicoService->registrarMedico($medico);
     }
 
-    public function eliminar($id) {
-        return $this->medicoService->eliminarMedico($id);
+    public function eliminar($id, $idUsuario, $nombreUsuario) {
+        return $this->medicoService->eliminarMedico(
+            $id,
+            $idUsuario,
+            $nombreUsuario
+        );
     }
 
     public function actualizar($datos) {

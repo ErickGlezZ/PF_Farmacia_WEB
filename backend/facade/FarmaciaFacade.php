@@ -9,18 +9,24 @@ use App\DAO\PacienteDAO;
 use App\DAO\RecetaDAO;
 use App\DAO\UsuarioDAO;
 use App\DAO\RecuperacionPasswordDAO;
+use App\DAO\PapeleraDAO;
+use App\DAO\DashboardDAO;
 
 use App\Services\MedicoService;
 use App\Services\PacienteService;
 use App\Services\RecetaService;
 use App\Services\UsuarioService;
 use App\Services\RecuperacionPasswordService;
+use App\Services\PapeleraService;
+use App\Services\DashboardService;
 
 use App\Controllers\MedicoController;
 use App\Controllers\PacienteController;
 use App\Controllers\RecetaController;
 use App\Controllers\UsuarioController;
 use App\Controllers\RecuperacionPasswordController;
+use App\Controllers\PapeleraController;
+use App\Controllers\DashboardController;
 
 class FarmaciaFacade {
 
@@ -29,6 +35,8 @@ class FarmaciaFacade {
     private $recetaController;
     private $usuarioController;
     private $recuperacionPasswordController;
+    private $papeleraController;
+    private $dashboardController;
 
     public function __construct() {
 
@@ -64,8 +72,26 @@ class FarmaciaFacade {
             $recuperacionDAO
         );
 
-        $this->recuperacionPasswordController =
-            new RecuperacionPasswordController($recuperacionService);
+        $this->recuperacionPasswordController = new RecuperacionPasswordController($recuperacionService);
+
+        $papeleraDAO = new PapeleraDAO($conexion);
+
+        $papeleraService = new PapeleraService($papeleraDAO);
+
+        $this->papeleraController = new PapeleraController($papeleraService);
+
+
+        // =====================================
+        // CONFIGURAR MÓDULO DE DASHBOARD
+        // =====================================
+
+        $dashboardDAO = new DashboardDAO($conexion);
+
+        $dashboardService = new DashboardService($dashboardDAO);
+
+        $this->dashboardController = new DashboardController(
+            $dashboardService
+        );
     }
 
     // =====================================
@@ -88,8 +114,12 @@ class FarmaciaFacade {
         return $this->medicoController->actualizar($datos);
     }
 
-    public function eliminarMedico($id) {
-        return $this->medicoController->eliminar($id);
+    public function eliminarMedico($id, $idUsuario, $nombreUsuario) {
+        return $this->medicoController->eliminar(
+            $id,
+            $idUsuario,
+            $nombreUsuario
+        );
     }
 
     public function filtrarMedicos($filtros) {
@@ -120,8 +150,9 @@ class FarmaciaFacade {
         return $this->pacienteController->actualizar($datos);
     }
 
-    public function eliminarPaciente($id) {
-        return $this->pacienteController->eliminar($id);
+    public function eliminarPaciente($id, $idUsuario, $nombreUsuario) {
+
+        return $this->pacienteController->eliminar($id, $idUsuario, $nombreUsuario);
     }
 
     public function filtrarPacientes($filtros) {
@@ -153,8 +184,12 @@ class FarmaciaFacade {
         return $this->recetaController->actualizar($datos);
     }
 
-    public function eliminarReceta($id) {
-        return $this->recetaController->eliminar($id);
+    public function eliminarReceta($id, $idUsuario, $nombreUsuario) {
+        return $this->recetaController->eliminar(
+            $id,
+            $idUsuario,
+            $nombreUsuario
+        );
     }
 
     public function filtrarRecetas($filtros) {
@@ -230,6 +265,88 @@ class FarmaciaFacade {
             $confirmacion
         );
     }
+
+    // =====================================
+    // MÉTODOS DEL MÓDULO DE PAPELERA
+    // =====================================
+
+    // Listar registros eliminados
+    public function listarPapelera($filtros = []) {
+        return $this->papeleraController->listarEliminados($filtros);
+    }
+
+    // Consultar un registro de auditoría
+    public function buscarRegistroPapelera($idAuditoria) {
+        return $this->papeleraController->buscarPorId($idAuditoria);
+    }
+
+    // Restaurar registro individual o agrupado
+    public function restaurarPapelera($idAuditoria, $idUsuario, $nombreUsuario) {
+        return $this->papeleraController->restaurar(
+            $idAuditoria,
+            $idUsuario,
+            $nombreUsuario
+        );
+    }
+
+    // =====================================
+// MÉTODOS DEL MÓDULO DE DASHBOARD
+// =====================================
+
+// Obtener indicadores generales
+public function obtenerResumenDashboard() {
+    return $this->dashboardController->obtenerResumen();
+}
+
+// Obtener reporte de recetas por periodo
+public function obtenerReporteRecetas(
+    $fechaInicio,
+    $fechaFin,
+    $idMedico = null,
+    $idPaciente = null
+) {
+    return $this->dashboardController->obtenerReporteRecetas(
+        $fechaInicio,
+        $fechaFin,
+        $idMedico,
+        $idPaciente
+    );
+}
+
+// Listar recetas mediante la vista
+public function listarRecetasDetalladas() {
+    return $this->dashboardController->listarRecetasDetalladas();
+}
+
+// Obtener total de recetas por paciente
+public function obtenerTotalRecetasPaciente($idPaciente) {
+    return $this->dashboardController
+        ->obtenerTotalRecetasPaciente($idPaciente);
+}
+
+// Obtener total de recetas por médico
+public function obtenerTotalRecetasMedico($idMedico) {
+    return $this->dashboardController
+        ->obtenerTotalRecetasMedico($idMedico);
+}
+
+// Obtener datos para gráfica mensual
+public function obtenerRecetasPorMes() {
+    return $this->dashboardController->obtenerRecetasPorMes();
+}
+
+// Obtener datos para gráfica por médico
+public function obtenerRecetasPorMedico() {
+    return $this->dashboardController->obtenerRecetasPorMedico();
+}
+
+// Obtener actividad de auditoría
+public function obtenerActividadAuditoria($limite = 10) {
+    return $this->dashboardController
+        ->obtenerActividadAuditoria($limite);
+}
+
+    
 
     
 }
