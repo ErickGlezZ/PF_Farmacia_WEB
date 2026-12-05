@@ -12,7 +12,7 @@ interface RecetaRepositoryInterface {
 
     public function actualizar($receta);
 
-    public function eliminar($id);
+    public function eliminar($id, $idUsuario, $nombreUsuario);
 
     public function buscarPorFiltros($filtros);
 
