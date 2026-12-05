@@ -1,10 +1,73 @@
+
+# ==========================================
+# SEGURIDAD
+# ==========================================
+
 # Desactivar la exploración de directorios
 Options -Indexes
+DirectoryIndex index.php
 
-# Evitar acceso directo a archivos y carpetas internas
+# ==========================================
+# PRETTY URLS
+# ==========================================
+
 <IfModule mod_rewrite.c>
-    RewriteEngine On
 
-    # Bloquear completamente el acceso HTTP al backend
+    RewriteEngine On
+    RewriteBase /PF_Farmacia_WEB/
+
+    # Landing page de la raíz del proyecto
+    RewriteRule ^$ index.php [L]
+
+    # Evitar acceso directo al backend
     RewriteRule ^backend(?:/|$) - [F,L]
+
+    # No reescribir archivos ni directorios existentes
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^ - [L]
+
+    # ======================================
+    # AUTENTICACIÓN
+    # ======================================
+
+    RewriteRule ^login/?$ frontend/pages/login.php [L,QSA]
+    RewriteRule ^recuperar-password/?$ frontend/pages/recuperar_password.php [L,QSA]
+
+    # ======================================
+    # DASHBOARD
+    # ======================================
+
+    RewriteRule ^dashboard/?$ frontend/pages/dashboard.php [L,QSA]
+
+    # ======================================
+    # MÉDICOS
+    # ======================================
+
+    RewriteRule ^medicos/?$ frontend/pages/medicos/consultar.php [L,QSA]
+    RewriteRule ^medicos/registrar/?$ frontend/pages/medicos/registrar.php [L,QSA]
+    RewriteRule ^medicos/editar/([0-9]+)/?$ frontend/pages/medicos/editar.php?id=$1 [L,QSA]
+
+    # ======================================
+    # PACIENTES
+    # ======================================
+
+    RewriteRule ^pacientes/?$ frontend/pages/pacientes/consultar.php [L,QSA]
+    RewriteRule ^pacientes/registrar/?$ frontend/pages/pacientes/registrar.php [L,QSA]
+    RewriteRule ^pacientes/editar/([0-9]+)/?$ frontend/pages/pacientes/editar.php?id=$1 [L,QSA]
+
+    # ======================================
+    # RECETAS
+    # ======================================
+
+    RewriteRule ^recetas/?$ frontend/pages/recetas/consultar.php [L,QSA]
+    RewriteRule ^recetas/registrar/?$ frontend/pages/recetas/registrar.php [L,QSA]
+    RewriteRule ^recetas/editar/([0-9]+)/?$ frontend/pages/recetas/editar.php?id=$1 [L,QSA]
+
+    # ======================================
+    # PAPELERA
+    # ======================================
+
+    RewriteRule ^papelera/?$ frontend/pages/papelera.php [L,QSA]
+
 </IfModule>
