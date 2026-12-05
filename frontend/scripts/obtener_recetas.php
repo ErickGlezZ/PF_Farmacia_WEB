@@ -11,7 +11,7 @@ use App\Middleware\AuthMiddleware;
 
 AuthMiddleware::requireRole(
     ['Administrador', 'Empleado'],
-    '../pages/login.php'
+    '/PF_Farmacia_WEB/login'
 );
 
 try {

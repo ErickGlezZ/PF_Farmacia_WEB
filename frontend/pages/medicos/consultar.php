@@ -10,7 +10,7 @@ use App\Middleware\AuthMiddleware;
 // Proteger el listado
 AuthMiddleware::requireRole(
     ['Administrador', 'Empleado'],
-    '../login.php'
+    '/PF_Farmacia_WEB/login'
 );
 
 // Identificar si el usuario es administrador
@@ -42,8 +42,8 @@ if (!in_array($tipoMensaje, ['success', 'danger', 'warning', 'info'], true)) {
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" rel="stylesheet">
 
     <!-- CSS personalizado -->
-    <link rel="stylesheet" href="../../css/dashboard.css">
-    <link rel="stylesheet" href="../../css/listados.css">
+    <link rel="stylesheet" href="/PF_Farmacia_WEB/frontend/css/dashboard.css">
+    <link rel="stylesheet" href="/PF_Farmacia_WEB/frontend/css/listados.css">
 
 </head>
 
@@ -63,22 +63,22 @@ if (!in_array($tipoMensaje, ['success', 'danger', 'warning', 'info'], true)) {
 
                 <p class="menu-titulo">MENÚ PRINCIPAL</p>
 
-                <a href="../dashboard.php" class="menu-enlace">
+                <a href="/PF_Farmacia_WEB/dashboard" class="menu-enlace">
                     <i class="bi bi-house-door"></i>
                     <span>Inicio</span>
                 </a>
 
-                <a href="consultar.php" class="menu-enlace activo">
+                <a href="/PF_Farmacia_WEB/medicos" class="menu-enlace activo">
                     <i class="bi bi-person-badge"></i>
                     <span>Médicos</span>
                 </a>
 
-                <a href="../pacientes/consultar.php" class="menu-enlace">
+                <a href="/PF_Farmacia_WEB/pacientes" class="menu-enlace">
                     <i class="bi bi-people"></i>
                     <span>Pacientes</span>
                 </a>
 
-                <a href="../recetas/consultar.php" class="menu-enlace">
+                <a href="/PF_Farmacia_WEB/recetas" class="menu-enlace">
                     <i class="bi bi-file-medical"></i>
                     <span>Recetas</span>
                 </a>
@@ -87,7 +87,7 @@ if (!in_array($tipoMensaje, ['success', 'danger', 'warning', 'info'], true)) {
 
             <div class="sidebar-footer">
 
-                <a href="../login.php" class="menu-enlace">
+                <a href="/PF_Farmacia_WEB/login" class="menu-enlace">
                     <i class="bi bi-box-arrow-left"></i>
                     <span>Cerrar sesión</span>
                 </a>
@@ -153,7 +153,7 @@ if (!in_array($tipoMensaje, ['success', 'danger', 'warning', 'info'], true)) {
                         <p>Consulta y administra la información de los médicos.</p>
                     </div>
 
-                    <a href="registrar.php" class="btn btn-agregar">
+                    <a href="/PF_Farmacia_WEB/medicos/registrar" class="btn btn-agregar">
                         <i class="bi bi-plus-lg"></i>
                         Agregar médico
                     </a>
@@ -398,7 +398,7 @@ if (!in_array($tipoMensaje, ['success', 'danger', 'warning', 'info'], true)) {
                 mensajeCarga.style.display = 'block';
 
                 const [respuesta] = await Promise.all([
-                    fetch('../../scripts/obtener_medicos.php'),
+                    fetch('/PF_Farmacia_WEB/frontend/scripts/obtener_medicos.php'),
 
                     new Promise(resolve => setTimeout(resolve, 500))
                 ]);
@@ -527,7 +527,7 @@ if (!in_array($tipoMensaje, ['success', 'danger', 'warning', 'info'], true)) {
                     // Botón editar
                     const botonEditar = document.createElement('a');
 
-                    botonEditar.href = `editar.php?id=${encodeURIComponent(medico.id)}`;
+                    botonEditar.href = `/PF_Farmacia_WEB/medicos/editar/${encodeURIComponent(medico.id)}`;
                     botonEditar.className = 'btn btn-editar';
                     botonEditar.title = 'Editar médico';
 
@@ -543,7 +543,7 @@ if (!in_array($tipoMensaje, ['success', 'danger', 'warning', 'info'], true)) {
 
                         const formulario = document.createElement('form');
 
-                        formulario.action = '../../scripts/procesar_bajas_medicos.php';
+                        formulario.action = '/PF_Farmacia_WEB/frontend/scripts/procesar_bajas_medicos.php';
                         formulario.method = 'POST';
                         formulario.className = 'd-inline';
 

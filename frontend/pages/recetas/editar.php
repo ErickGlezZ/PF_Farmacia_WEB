@@ -11,7 +11,7 @@ use App\Middleware\AuthMiddleware;
 // Proteger el dashboard
 AuthMiddleware::requireRole(
     ['Administrador', 'Empleado'],
-    '../login.php'
+    '/PF_Farmacia_WEB/login'
 );
 
 // Validar el ID recibido
@@ -23,7 +23,7 @@ if (
     $_SESSION['mensaje'] = "El ID de la receta no es válido.";
     $_SESSION['tipo_mensaje'] = "danger";
 
-    header("Location: consultar.php");
+    header('Location: /PF_Farmacia_WEB/recetas');
     exit;
 }
 
@@ -42,7 +42,7 @@ try {
         $_SESSION['mensaje'] = "No se encontró la receta que intentas editar.";
         $_SESSION['tipo_mensaje'] = "warning";
 
-        header("Location: consultar.php");
+        header('Location: /PF_Farmacia_WEB/recetas');
         exit;
     }
 
@@ -52,7 +52,7 @@ try {
     $_SESSION['mensaje'] = "Ocurrió un error al consultar la receta.";
     $_SESSION['tipo_mensaje'] = "danger";
 
-    header("Location: consultar.php");
+    header('Location: /PF_Farmacia_WEB/recetas');
     exit;
 }
 
@@ -115,9 +115,9 @@ $indicaciones = $datosReceta['Indicaciones'] ?? $receta->getIndicaciones();
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" rel="stylesheet">
 
     <!-- CSS personalizado -->
-    <link rel="stylesheet" href="../../css/dashboard.css">
-    <link rel="stylesheet" href="../../css/listados.css">
-    <link rel="stylesheet" href="../../css/registrar.css">
+    <link rel="stylesheet" href="/PF_Farmacia_WEB/frontend/css/dashboard.css">
+    <link rel="stylesheet" href="/PF_Farmacia_WEB/frontend/css/listados.css">
+    <link rel="stylesheet" href="/PF_Farmacia_WEB/frontend/css/registrar.css">
 </head>
 
 <body>
@@ -136,22 +136,22 @@ $indicaciones = $datosReceta['Indicaciones'] ?? $receta->getIndicaciones();
 
                 <p class="menu-titulo">MENÚ PRINCIPAL</p>
 
-                <a href="../dashboard.php" class="menu-enlace">
+                <a href="/PF_Farmacia_WEB/dashboard" class="menu-enlace">
                     <i class="bi bi-house-door"></i>
                     <span>Inicio</span>
                 </a>
 
-                <a href="../medicos/consultar.php" class="menu-enlace">
+                <a href="/PF_Farmacia_WEB/medicos" class="menu-enlace">
                     <i class="bi bi-person-badge"></i>
                     <span>Médicos</span>
                 </a>
 
-                <a href="../pacientes/consultar.php" class="menu-enlace">
+                <a href="/PF_Farmacia_WEB/pacientes" class="menu-enlace">
                     <i class="bi bi-people"></i>
                     <span>Pacientes</span>
                 </a>
 
-                <a href="consultar.php" class="menu-enlace activo">
+                <a href="/PF_Farmacia_WEB/recetas" class="menu-enlace activo">
                     <i class="bi bi-file-medical"></i>
                     <span>Recetas</span>
                 </a>
@@ -160,7 +160,7 @@ $indicaciones = $datosReceta['Indicaciones'] ?? $receta->getIndicaciones();
 
             <div class="sidebar-footer">
 
-                <a href="../login.php" class="menu-enlace">
+                <a href="/PF_Farmacia_WEB/login" class="menu-enlace">
                     <i class="bi bi-box-arrow-left"></i>
                     <span>Cerrar sesión</span>
                 </a>
@@ -211,7 +211,7 @@ $indicaciones = $datosReceta['Indicaciones'] ?? $receta->getIndicaciones();
                 <div class="registro-superior">
 
                     <div>
-                        <a href="consultar.php" class="volver-listado">
+                        <a href="/PF_Farmacia_WEB/recetas" class="volver-listado">
                             <i class="bi bi-arrow-left"></i>
                             Volver al listado
                         </a>
@@ -242,7 +242,7 @@ $indicaciones = $datosReceta['Indicaciones'] ?? $receta->getIndicaciones();
                     </div>
 
 
-                    <form action="../../scripts/procesar_cambios_recetas.php" method="POST">
+                    <form action="/PF_Farmacia_WEB/frontend/scripts/procesar_cambios_recetas.php" method="POST">
 
                         <!-- ID DE LA RECETA -->
                         <input
@@ -487,7 +487,7 @@ $indicaciones = $datosReceta['Indicaciones'] ?? $receta->getIndicaciones();
                         <!-- BOTONES -->
                         <div class="formulario-acciones">
 
-                            <a href="consultar.php" class="btn btn-cancelar">
+                            <a href="/PF_Farmacia_WEB/recetas" class="btn btn-cancelar">
                                 Cancelar
                             </a>
 
@@ -640,7 +640,7 @@ document.addEventListener('DOMContentLoaded', function () {
             try {
 
                 const respuesta = await fetch(
-                    '../../scripts/buscar_medicos.php?q=' +
+                    '/PF_Farmacia_WEB/frontend/scripts/buscar_medicos.php?q=' +
                     encodeURIComponent(termino),
                     { signal: controladorMedico.signal }
                 );
@@ -727,7 +727,7 @@ document.addEventListener('DOMContentLoaded', function () {
             try {
 
                 const respuesta = await fetch(
-                    '../../scripts/buscar_pacientes.php?q=' +
+                    '/PF_Farmacia_WEB/frontend/scripts/buscar_pacientes.php?q=' +
                     encodeURIComponent(termino),
                     { signal: controladorPaciente.signal }
                 );

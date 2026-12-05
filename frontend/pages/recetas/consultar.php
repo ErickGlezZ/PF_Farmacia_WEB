@@ -8,7 +8,7 @@ use App\Middleware\AuthMiddleware;
 
 AuthMiddleware::requireRole(
     ['Administrador', 'Empleado'],
-    '../login.php'
+    '/PF_Farmacia_WEB/login'
 );
 
 $esAdministrador = ($_SESSION['rol'] ?? '') === 'Administrador';
@@ -39,8 +39,8 @@ if (!in_array($tipoMensaje, ['success', 'danger', 'warning', 'info'], true)) {
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" rel="stylesheet">
 
     <!-- CSS personalizado -->
-    <link rel="stylesheet" href="../../css/dashboard.css">
-    <link rel="stylesheet" href="../../css/listados.css">
+    <link rel="stylesheet" href="/PF_Farmacia_WEB/frontend/css/dashboard.css">
+    <link rel="stylesheet" href="/PF_Farmacia_WEB/frontend/css/listados.css">
 
 </head>
 
@@ -60,22 +60,22 @@ if (!in_array($tipoMensaje, ['success', 'danger', 'warning', 'info'], true)) {
 
                 <p class="menu-titulo">MENÚ PRINCIPAL</p>
 
-                <a href="../dashboard.php" class="menu-enlace">
+                <a href="/PF_Farmacia_WEB/dashboard" class="menu-enlace">
                     <i class="bi bi-house-door"></i>
                     <span>Inicio</span>
                 </a>
 
-                <a href="../medicos/consultar.php" class="menu-enlace">
+                <a href="/PF_Farmacia_WEB/medicos" class="menu-enlace">
                     <i class="bi bi-person-badge"></i>
                     <span>Médicos</span>
                 </a>
 
-                <a href="../pacientes/consultar.php" class="menu-enlace">
+                <a href="/PF_Farmacia_WEB/pacientes" class="menu-enlace">
                     <i class="bi bi-people"></i>
                     <span>Pacientes</span>
                 </a>
 
-                <a href="consultar.php" class="menu-enlace activo">
+                <a href="/PF_Farmacia_WEB/recetas" class="menu-enlace activo">
                     <i class="bi bi-file-medical"></i>
                     <span>Recetas</span>
                 </a>
@@ -84,7 +84,7 @@ if (!in_array($tipoMensaje, ['success', 'danger', 'warning', 'info'], true)) {
 
             <div class="sidebar-footer">
 
-                <a href="../login.php" class="menu-enlace">
+                <a href="/PF_Farmacia_WEB/login" class="menu-enlace">
                     <i class="bi bi-box-arrow-left"></i>
                     <span>Cerrar sesión</span>
                 </a>
@@ -150,7 +150,7 @@ if (!in_array($tipoMensaje, ['success', 'danger', 'warning', 'info'], true)) {
                         <p>Consulta y administra las recetas registradas.</p>
                     </div>
 
-                    <a href="registrar.php" class="btn btn-agregar">
+                    <a href="/PF_Farmacia_WEB/recetas/registrar" class="btn btn-agregar">
                         <i class="bi bi-plus-lg"></i>
                         Agregar receta
                     </a>
@@ -348,7 +348,7 @@ if (!in_array($tipoMensaje, ['success', 'danger', 'warning', 'info'], true)) {
 
                                                     <!-- BOTÓN EDITAR -->
                                                     <a
-                                                        href="editar.php?id=<?= urlencode((string)$id) ?>"
+                                                        href="/PF_Farmacia_WEB/recetas/editar/<?= urlencode((string)$id) ?>"
                                                         class="btn btn-editar"
                                                         title="Editar receta"
                                                     >
@@ -360,7 +360,7 @@ if (!in_array($tipoMensaje, ['success', 'danger', 'warning', 'info'], true)) {
                                                     <?php if ($esAdministrador): ?>
 
                                                         <form
-                                                            action="../../scripts/procesar_bajas_recetas.php"
+                                                            action="/PF_Farmacia_WEB/frontend/scripts/procesar_bajas_recetas.php"
                                                             method="POST"
                                                             class="d-inline"
                                                             onsubmit="return confirm('¿Estás seguro de eliminar esta receta?');"
@@ -740,7 +740,7 @@ if (!in_array($tipoMensaje, ['success', 'danger', 'warning', 'info'], true)) {
             iconoDetalles.className = 'bi bi-eye';
             botonDetalles.append(iconoDetalles, document.createTextNode(' Detalles'));
 
-            enlaceEditar.href = `editar.php?id=${encodeURIComponent(receta.id)}`;
+            enlaceEditar.href = `/PF_Farmacia_WEB/recetas/editar/${encodeURIComponent(receta.id)}`;
             enlaceEditar.className = 'btn btn-editar';
             enlaceEditar.title = 'Editar receta';
             iconoEditar.className = 'bi bi-pencil-square';
@@ -753,7 +753,7 @@ if (!in_array($tipoMensaje, ['success', 'danger', 'warning', 'info'], true)) {
                 const botonEliminar = document.createElement('button');
                 const iconoEliminar = document.createElement('i');
 
-                formulario.action = '../../scripts/procesar_bajas_recetas.php';
+                formulario.action = '/PF_Farmacia_WEB/frontend/scripts/procesar_bajas_recetas.php';
                 formulario.method = 'POST';
                 formulario.className = 'd-inline';
                 formulario.onsubmit = function () {
@@ -788,7 +788,7 @@ if (!in_array($tipoMensaje, ['success', 'danger', 'warning', 'info'], true)) {
                 mensajeCarga.style.display = 'block';
 
                 const [respuesta] = await Promise.all([
-                    fetch('../../scripts/obtener_recetas.php'),
+                    fetch('/PF_Farmacia_WEB/frontend/scripts/obtener_recetas.php'),
                     new Promise(resolve => setTimeout(resolve, 500))
                 ]);
 

@@ -12,7 +12,7 @@ use App\Middleware\AuthMiddleware;
 // Verificar permisos
 AuthMiddleware::requireRole(
     ['Administrador', 'Empleado'],
-    '../pages/login.php'
+    '/PF_Farmacia_WEB/login'
 );
 
 try {

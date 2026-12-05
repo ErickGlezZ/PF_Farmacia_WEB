@@ -13,7 +13,7 @@ header('Content-Type: application/json; charset=utf-8');
 // Proteger el endpoint
 AuthMiddleware::requireRole(
     ['Administrador', 'Empleado'],
-    '../pages/login.php'
+    '/PF_Farmacia_WEB/login'
 );
 
 // Aceptar únicamente peticiones GET
