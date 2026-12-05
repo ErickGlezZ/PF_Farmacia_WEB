@@ -66,7 +66,7 @@ class PacienteService {
     }
 
     // Eliminar paciente
-    public function eliminarPaciente($id) {
+    public function eliminarPaciente($id, $idUsuario, $nombreUsuario) {
 
         if (
             !is_numeric($id) ||
@@ -78,7 +78,30 @@ class PacienteService {
             );
         }
 
-        return $this->pacienteRepository->eliminar($id);
+        if (
+            !is_numeric($idUsuario) ||
+            (int)$idUsuario <= 0
+        ) {
+            throw new \InvalidArgumentException(
+                "No se pudo identificar al usuario que realiza la eliminación."
+            );
+        }
+
+        if (
+            !is_string($nombreUsuario) ||
+            trim($nombreUsuario) === '' ||
+            mb_strlen($nombreUsuario, 'UTF-8') > 50
+        ) {
+            throw new \InvalidArgumentException(
+                "El nombre del usuario para la auditoría no es válido."
+            );
+        }
+
+        return $this->pacienteRepository->eliminar(
+            (int)$id,
+            (int)$idUsuario,
+            trim($nombreUsuario)
+        );
     }
 
     // Buscar pacientes por filtros

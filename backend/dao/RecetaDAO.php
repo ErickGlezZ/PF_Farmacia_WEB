@@ -105,15 +105,86 @@ class RecetaDAO implements RecetaRepositoryInterface {
         ]);
     }
 
-    // Eliminar receta
-    public function eliminar($id) {
+    // Eliminar receta y registrar quién realizó la eliminación
+    public function eliminar($id, $idUsuario, $nombreUsuario) {
 
-        $sql = "DELETE FROM recetas
-                WHERE ID_Receta = :id";
+        $idOperacion = $this->generarUUID();
 
-        $consulta = $this->conexion->prepare($sql);
+        try {
 
-        return $consulta->execute([':id' => $id]);
+            $this->conexion->beginTransaction();
+
+            // Identificar al usuario que realiza la eliminación
+            $sqlVariables = "
+                SET
+                    @id_usuario_actual = :id_usuario,
+                    @nombre_usuario_actual = :nombre_usuario,
+                    @id_operacion = :id_operacion,
+                    @tipo_eliminacion_receta = 'INDIVIDUAL'
+            ";
+
+            $consultaVariables = $this->conexion->prepare($sqlVariables);
+
+            $consultaVariables->execute([
+                ':id_usuario' => $idUsuario,
+                ':nombre_usuario' => $nombreUsuario,
+                ':id_operacion' => $idOperacion
+            ]);
+
+            // Eliminar receta
+            $sql = "
+                DELETE FROM recetas
+                WHERE ID_Receta = :id
+            ";
+
+            $consulta = $this->conexion->prepare($sql);
+            $consulta->execute([':id' => $id]);
+
+            $eliminado = $consulta->rowCount() === 1;
+
+            $this->conexion->commit();
+
+            return $eliminado;
+
+        } catch (\Throwable $e) {
+
+            if ($this->conexion->inTransaction()) {
+                $this->conexion->rollBack();
+            }
+
+            throw $e;
+
+        } finally {
+
+            // Limpiar variables de sesión MySQL
+            try {
+
+                $this->conexion->exec("
+                    SET
+                        @id_usuario_actual = NULL,
+                        @nombre_usuario_actual = NULL,
+                        @id_operacion = NULL,
+                        @tipo_eliminacion_receta = NULL
+                ");
+
+            } catch (\Throwable $errorLimpieza) {
+
+                error_log(
+                    'Error al limpiar variables de auditoría: ' .
+                    $errorLimpieza->getMessage()
+                );
+            }
+        }
+    }
+
+    private function generarUUID() {
+
+        $datos = random_bytes(16);
+
+        $datos[6] = chr((ord($datos[6]) & 0x0f) | 0x40);
+        $datos[8] = chr((ord($datos[8]) & 0x3f) | 0x80);
+
+        return vsprintf('%s%s-%s-%s-%s-%s%s%s', str_split(bin2hex($datos), 4));
     }
 
     // Buscar recetas por filtros

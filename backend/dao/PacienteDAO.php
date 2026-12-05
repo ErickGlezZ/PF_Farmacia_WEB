@@ -114,15 +114,118 @@ class PacienteDAO implements PacienteRepositoryInterface {
         ]);
     }
 
-    // Eliminar paciente
-    public function eliminar($id) {
+    // Eliminar paciente y registrar auditoría de sus recetas
+    public function eliminar($id, $idUsuario, $nombreUsuario) {
 
-        $sql = "DELETE FROM pacientes
-                WHERE id_Paciente = :id";
+        $operacion = $this->generarUUID();
 
-        $consulta = $this->conexion->prepare($sql);
+        try {
 
-        return $consulta->execute([':id' => $id]);
+            // Iniciar transacción
+            $this->conexion->beginTransaction();
+
+            // Configurar variables de sesión de MySQL para los triggers
+            $sqlVariables = "
+                SET
+                    @id_usuario_actual = :id_usuario,
+                    @nombre_usuario_actual = :nombre_usuario,
+                    @id_operacion = :id_operacion,
+                    @tipo_eliminacion_receta = 'POR_PACIENTE'
+            ";
+
+            $consultaVariables = $this->conexion->prepare($sqlVariables);
+
+            $consultaVariables->execute([
+                ':id_usuario' => $idUsuario,
+                ':nombre_usuario' => $nombreUsuario,
+                ':id_operacion' => $operacion
+            ]);
+
+            // Eliminar primero las recetas explícitamente.
+            // Esto permite que se ejecute el trigger de recetas.
+            $sqlRecetas = "
+                DELETE FROM recetas
+                WHERE id_Paciente = :id
+            ";
+
+            $consultaRecetas = $this->conexion->prepare($sqlRecetas);
+            $consultaRecetas->execute([':id' => $id]);
+
+            // Eliminar al paciente.
+            // El trigger del paciente utilizará el mismo id_operacion.
+            $sqlPaciente = "
+                DELETE FROM pacientes
+                WHERE id_Paciente = :id
+            ";
+
+            $consultaPaciente = $this->conexion->prepare($sqlPaciente);
+            $consultaPaciente->execute([':id' => $id]);
+
+            // Verificar que realmente se haya eliminado el paciente
+            if ($consultaPaciente->rowCount() !== 1) {
+
+                $this->conexion->rollBack();
+
+                return false;
+            }
+
+            // Confirmar la operación completa
+            $this->conexion->commit();
+
+            return true;
+
+        } catch (\Throwable $e) {
+
+            // Deshacer todos los cambios si ocurrió un error
+            if ($this->conexion->inTransaction()) {
+                $this->conexion->rollBack();
+            }
+
+            throw $e;
+
+        } finally {
+
+            // Limpiar las variables de sesión de MySQL.
+            // Es importante porque pueden permanecer en la conexión.
+            try {
+
+                $this->conexion->exec("
+                    SET
+                        @id_usuario_actual = NULL,
+                        @nombre_usuario_actual = NULL,
+                        @id_operacion = NULL,
+                        @tipo_eliminacion_receta = NULL
+                ");
+
+            } catch (\Throwable $errorLimpieza) {
+
+                error_log(
+                    'Error al limpiar variables de auditoría: ' .
+                    $errorLimpieza->getMessage()
+                );
+            }
+        }
+    }
+
+    // Generar UUID para agrupar la operación de eliminación
+    private function generarUUID() {
+
+        $datos = random_bytes(16);
+
+        // Establecer versión 4
+        $datos[6] = chr((ord($datos[6]) & 0x0f) | 0x40);
+
+        // Establecer variante RFC 4122
+        $datos[8] = chr((ord($datos[8]) & 0x3f) | 0x80);
+
+        return sprintf(
+            '%s-%s-%s-%s-%s',
+            bin2hex(substr($datos, 0, 4)),
+            bin2hex(substr($datos, 4, 2)),
+            bin2hex(substr($datos, 6, 2)),
+            bin2hex(substr($datos, 8, 2)),
+            bin2hex(substr($datos, 10, 6))
+        );
     }
 
     // Buscar pacientes por filtros
