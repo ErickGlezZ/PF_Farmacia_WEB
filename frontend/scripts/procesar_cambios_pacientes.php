@@ -11,12 +11,12 @@ use App\Middleware\AuthMiddleware;
 
 AuthMiddleware::requireRole(
     ['Administrador', 'Empleado'],
-    '../pages/login.php'
+    '/PF_Farmacia_WEB/login'
 );
 
 // Verificar que la petición sea POST
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header("Location: ../pages/pacientes/consultar.php");
+    header('Location: /PF_Farmacia_WEB/pacientes');
     exit;
 }
 
@@ -28,7 +28,7 @@ if (!ctype_digit((string)$id) || (int)$id <= 0) {
     $_SESSION['mensaje'] = "El ID del paciente no es válido.";
     $_SESSION['tipo_mensaje'] = "danger";
 
-    header("Location: ../pages/pacientes/consultar.php");
+    header('Location: /PF_Farmacia_WEB/pacientes');
     exit;
 }
 
@@ -50,7 +50,7 @@ try {
     $_SESSION['tipo_mensaje'] = "success";
 
     // Regresar al listado
-    header("Location: ../pages/pacientes/consultar.php");
+    header('Location: /PF_Farmacia_WEB/pacientes');
     exit;
 
 } catch (Throwable $e) {
@@ -63,7 +63,7 @@ try {
     $_SESSION['tipo_mensaje'] = "danger";
 
     // Regresar al formulario de edición conservando el ID
-    header("Location: ../pages/pacientes/editar.php?id=" . urlencode((string)$id));
+    header('Location: /PF_Farmacia_WEB/pacientes/editar/' . urlencode((string)$id));
     exit;
 
 }

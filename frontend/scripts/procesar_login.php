@@ -11,7 +11,7 @@ Sesion::iniciar();
 
 // Aceptar únicamente solicitudes POST
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header('Location: ../pages/login.php');
+    header('Location: /PF_Farmacia_WEB/login');
     exit;
 }
 
@@ -27,7 +27,7 @@ if (
     $_SESSION['mensaje_login'] =
         'La solicitud no es válida. Intenta nuevamente.';
 
-    header('Location: ../pages/login.php');
+    header('Location: /PF_Farmacia_WEB/login');
     exit;
 }
 
@@ -40,7 +40,7 @@ if ($tokenCaptcha === '') {
     $_SESSION['mensaje_login'] =
         'Completa la verificación de seguridad.';
 
-    header('Location: ../pages/login.php');
+    header('Location: /PF_Farmacia_WEB/login');
     exit;
 }
 
@@ -117,7 +117,7 @@ error_log(
         $_SESSION['mensaje_login'] =
             'La verificación CAPTCHA no fue válida. Intenta nuevamente.';
 
-        header('Location: ../pages/login.php');
+        header('Location: /PF_Farmacia_WEB/login');
         exit;
     }
 
@@ -131,7 +131,7 @@ error_log(
         $_SESSION['mensaje_login'] =
             'Ingresa tu usuario y contraseña.';
 
-        header('Location: ../pages/login.php');
+        header('Location: /PF_Farmacia_WEB/login');
         exit;
     }
 
@@ -150,7 +150,7 @@ error_log(
         $_SESSION['mensaje_login'] =
             'Usuario o contraseña incorrectos, o cuenta desactivada.';
 
-        header('Location: ../pages/login.php');
+        header('Location: /PF_Farmacia_WEB/login');
         exit;
     }
 
@@ -186,7 +186,7 @@ error_log(
     );
 
     // Redirigir al dashboard
-    header('Location: ../pages/dashboard.php');
+    header('Location: /PF_Farmacia_WEB/dashboard');
     exit;
 
 } catch (\Throwable $e) {
@@ -197,6 +197,6 @@ error_log(
     $_SESSION['mensaje_login'] =
         'No fue posible completar la verificación de seguridad. Intenta nuevamente.';
 
-    header('Location: ../pages/login.php');
+    header('Location: /PF_Farmacia_WEB/login');
     exit;
 }

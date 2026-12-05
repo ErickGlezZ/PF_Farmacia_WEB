@@ -8,7 +8,7 @@ use App\facade\FarmaciaFacade;
 Sesion::iniciar();
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header('Location: ../pages/recuperar_password.php');
+    header('Location: /PF_Farmacia_WEB/recuperar-password');
     exit;
 }
 
@@ -24,7 +24,7 @@ if (
 
     $_SESSION['tipo_mensaje_recuperacion'] = 'danger';
 
-    header('Location: ../pages/recuperar_password.php');
+    header('Location: /PF_Farmacia_WEB/recuperar-password');
     exit;
 }
 
@@ -41,7 +41,7 @@ if ($usuario === '' || strlen($usuario) > 50) {
 
     $_SESSION['tipo_mensaje_recuperacion'] = 'warning';
 
-    header('Location: ../pages/recuperar_password.php');
+    header('Location: /PF_Farmacia_WEB/recuperar-password');
     exit;
 }
 
@@ -54,7 +54,7 @@ try {
     if ($token !== null) {
 
     header(
-        'Location: ../pages/recuperar_password.php?token=' . urlencode($token)
+        'Location: /PF_Farmacia_WEB/recuperar-password?token=' . urlencode($token)
     );
     exit;
 
@@ -65,7 +65,7 @@ try {
 
     $_SESSION['tipo_mensaje_recuperacion'] = 'warning';
 
-    header('Location: ../pages/recuperar_password.php');
+    header('Location: /PF_Farmacia_WEB/recuperar-password');
     exit;
 } 
 
@@ -78,6 +78,6 @@ try {
 
     $_SESSION['tipo_mensaje_recuperacion'] = 'danger';
 
-    header('Location: ../pages/recuperar_password.php');
+    header('Location: /PF_Farmacia_WEB/recuperar-password');
     exit;
 }

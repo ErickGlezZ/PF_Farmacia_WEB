@@ -11,7 +11,7 @@ Sesion::iniciar();
 
 // Aceptar únicamente solicitudes POST
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header('Location: ../pages/login.php');
+    header('Location: /PF_Farmacia_WEB/login');
     exit;
 }
 
@@ -32,5 +32,5 @@ if (
 AuthMiddleware::cerrarSesion();
 
 // Regresar al login
-header('Location: ../pages/login.php');
+header('Location: /PF_Farmacia_WEB/login');
 exit;

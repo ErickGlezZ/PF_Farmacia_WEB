@@ -4,10 +4,10 @@
     const TIEMPO_INACTIVIDAD = 5 * 60 * 1000;
 
     // Ruta hacia el login.
-    const RUTA_LOGIN = '../pages/login.php';
+    const RUTA_LOGIN = '/PF_Farmacia_WEB/login';
 
     // Ruta para renovar el JWT.
-    const RUTA_RENOVAR = '../scripts/renovar_token.php';
+    const RUTA_RENOVAR = '/PF_Farmacia_WEB/frontend/scripts/renovar_token.php';
 
     let temporizador;
     let ultimaActividad = Date.now();

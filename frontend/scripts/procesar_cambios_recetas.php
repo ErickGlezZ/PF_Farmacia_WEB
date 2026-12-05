@@ -10,11 +10,11 @@ use App\Middleware\AuthMiddleware;
 
 AuthMiddleware::requireRole(
     ['Administrador', 'Empleado'],
-    '../pages/login.php'
+    '/PF_Farmacia_WEB/login'
 );
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header("Location: ../pages/recetas/consultar.php");
+    header('Location: /PF_Farmacia_WEB/recetas');
     exit;
 }
 
@@ -25,7 +25,7 @@ if (!ctype_digit((string)$id) || (int)$id <= 0) {
     $_SESSION['mensaje'] = "El ID de la receta no es válido.";
     $_SESSION['tipo_mensaje'] = "danger";
 
-    header("Location: ../pages/recetas/consultar.php");
+    header('Location: /PF_Farmacia_WEB/recetas');
     exit;
 }
 
@@ -42,7 +42,7 @@ try {
     $_SESSION['mensaje'] = "Receta actualizada exitosamente.";
     $_SESSION['tipo_mensaje'] = "success";
 
-    header("Location: ../pages/recetas/consultar.php");
+    header('Location: /PF_Farmacia_WEB/recetas');
     exit;
 
 } catch (Throwable $e) {
@@ -54,7 +54,7 @@ try {
     $_SESSION['tipo_mensaje'] = "danger";
 
     // Regresar al formulario de edición conservando el ID
-    header("Location: ../pages/recetas/editar.php?id=" . urlencode((string)$id));
+    header('Location: /PF_Farmacia_WEB/recetas/editar/' . urlencode((string)$id));
     exit;
 
 }

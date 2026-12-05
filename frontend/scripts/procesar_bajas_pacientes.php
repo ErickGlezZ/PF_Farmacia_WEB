@@ -11,12 +11,12 @@ use App\Middleware\AuthMiddleware;
 // Verificar autenticación y permisos
 AuthMiddleware::requireRole(
     ['Administrador'],
-    '../pages/login.php'
+    '/PF_Farmacia_WEB/login'
 );
 
 // Verificar que la petición sea POST
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header("Location: ../pages/pacientes/consultar.php");
+    header('Location: /PF_Farmacia_WEB/pacientes');
     exit;
 }
 
@@ -30,7 +30,7 @@ if (
     $_SESSION['mensaje'] = "El ID del paciente no es válido.";
     $_SESSION['tipo_mensaje'] = "danger";
 
-    header("Location: ../pages/pacientes/consultar.php");
+    header('Location: /PF_Farmacia_WEB/pacientes');
     exit;
 }
 
@@ -65,7 +65,7 @@ try {
         $_SESSION['tipo_mensaje'] = "warning";
     }
 
-    header("Location: ../pages/pacientes/consultar.php");
+    header('Location: /PF_Farmacia_WEB/pacientes');
     exit;
 
 } catch (\Throwable $e) {
@@ -79,6 +79,6 @@ try {
 
     $_SESSION['tipo_mensaje'] = "danger";
 
-    header("Location: ../pages/pacientes/consultar.php");
+    header('Location: /PF_Farmacia_WEB/pacientes');
     exit;
 }

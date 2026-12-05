@@ -8,18 +8,18 @@ use App\facade\FarmaciaFacade;
 // Solamente administrador.
 AuthMiddleware::requireRole(
     ['Administrador'],
-    '../pages/login.php'
+    '/PF_Farmacia_WEB/login'
 );
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header('Location: ../pages/usuarios/gestion_usuarios.php');
+    header('Location: /PF_Farmacia_WEB/frontend/pages/usuarios/gestion_usuarios.php');
     exit;
 }
 
 $id = filter_input(INPUT_POST, 'id_usuario', FILTER_VALIDATE_INT);
 
 if (!$id || $id <= 0) {
-    header('Location: ../pages/usuarios/gestion_usuarios.php?error=id');
+    header('Location: /PF_Farmacia_WEB/frontend/pages/usuarios/gestion_usuarios.php?error=id');
     exit;
 }
 
@@ -40,12 +40,12 @@ try {
 
     if ($resultado) {
 
-        header('Location: ../pages/usuarios/gestion_usuarios.php?actualizado=1');
+        header('Location: /PF_Farmacia_WEB/frontend/pages/usuarios/gestion_usuarios.php?actualizado=1');
         exit;
 
     }
 
-    header('Location: ../pages/usuarios/gestion_usuarios.php?error=actualizacion');
+    header('Location: /PF_Farmacia_WEB/frontend/pages/usuarios/gestion_usuarios.php?error=actualizacion');
     exit;
 
 } catch (Throwable $e) {
@@ -53,7 +53,7 @@ try {
     // Guardar el detalle en el registro de errores del servidor.
     error_log($e->getMessage());
 
-    header('Location: ../pages/usuarios/gestion_usuarios.php?error=actualizacion');
+    header('Location: /PF_Farmacia_WEB/frontend/pages/usuarios/gestion_usuarios.php?error=actualizacion');
     exit;
 
 }

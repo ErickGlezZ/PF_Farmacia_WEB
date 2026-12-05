@@ -10,12 +10,12 @@ use App\Middleware\AuthMiddleware;
 
 AuthMiddleware::requireRole(
     ['Administrador'],
-    '../pages/login.php'
+    '/PF_Farmacia_WEB/login'
 );
 
 // Verificar que la petición sea POST
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header("Location: ../pages/recetas/consultar.php");
+    header('Location: /PF_Farmacia_WEB/recetas');
     exit;
 }
 
@@ -25,7 +25,7 @@ if (!isset($_POST['ID_Receta']) || !ctype_digit($_POST['ID_Receta']) || (int)$_P
     $_SESSION['mensaje'] = "El ID de la receta no es válido.";
     $_SESSION['tipo_mensaje'] = "danger";
 
-    header("Location: ../pages/recetas/consultar.php");
+    header('Location: /PF_Farmacia_WEB/recetas');
     exit;
 }
 
@@ -58,7 +58,7 @@ try {
 
     }
 
-    header("Location: ../pages/recetas/consultar.php");
+    header('Location: /PF_Farmacia_WEB/recetas');
     exit;
 
 } catch (\Throwable $e) {
@@ -69,6 +69,6 @@ try {
         "No fue posible eliminar la receta. La operación no se completó.";
     $_SESSION['tipo_mensaje'] = "danger";
 
-    header("Location: ../pages/recetas/consultar.php");
+    header('Location: /PF_Farmacia_WEB/recetas');
     exit;
 }
