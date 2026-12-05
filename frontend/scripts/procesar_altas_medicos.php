@@ -9,12 +9,12 @@ use App\Middleware\AuthMiddleware;
 
 AuthMiddleware::requireRole(
     ['Administrador', 'Empleado'],
-    '../pages/login.php'
+    '/PF_Farmacia_WEB/login'
 );
 
 // Verificar que la petición sea POST
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header("Location: ../pages/medicos/registrar.php");
+    header('Location: /PF_Farmacia_WEB/medicos/registrar');
     exit;
 }
 
@@ -31,7 +31,7 @@ try {
     $_SESSION['mensaje'] = "Médico registrado exitosamente.";
     $_SESSION['tipo_mensaje'] = "success";
 
-    header("Location: ../pages/medicos/consultar.php");
+    header('Location: /PF_Farmacia_WEB/medicos');
     exit;
 
 } catch (\Throwable $e) {
@@ -40,6 +40,6 @@ try {
     $_SESSION['mensaje'] = $e->getMessage();
     $_SESSION['tipo_mensaje'] = "danger";
 
-    header("Location: ../pages/medicos/registrar.php");
+    header('Location: /PF_Farmacia_WEB/medicos/registrar');
     exit;
 }

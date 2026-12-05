@@ -10,13 +10,13 @@ use App\Middleware\AuthMiddleware;
 // Verificar que solamente el administrador pueda ejecutar el registro.
 AuthMiddleware::requireRole(
     ['Administrador'],
-    '../pages/login.php'
+    '/PF_Farmacia_WEB/login'
 );
 
 // Verificar que la petición sea POST.
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 
-    header('Location: ../pages/usuarios/registrar_usuario.php');
+    header('Location: /PF_Farmacia_WEB/frontend/pages/usuarios/registrar_usuario.php');
     exit;
 
 }
@@ -60,5 +60,5 @@ try {
 }
 
 // Regresar a Gestión de usuarios.
-header('Location: ../pages/usuarios/gestion_usuarios.php');
+header('Location: /PF_Farmacia_WEB/frontend/pages/usuarios/gestion_usuarios.php');
 exit;

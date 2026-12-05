@@ -10,12 +10,12 @@ use App\Middleware\AuthMiddleware;
 
 AuthMiddleware::requireRole(
     ['Administrador'],
-    '../pages/login.php'
+    '/PF_Farmacia_WEB/login'
 );
 
 // Verificar que la petición sea POST
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header("Location: ../pages/medicos/consultar.php");
+    header('Location: /PF_Farmacia_WEB/medicos');
     exit;
 }
 
@@ -25,7 +25,7 @@ if (!isset($_POST['id_Medico']) || !ctype_digit($_POST['id_Medico']) || (int)$_P
     $_SESSION['mensaje'] = "El ID del médico no es válido.";
     $_SESSION['tipo_mensaje'] = "danger";
 
-    header("Location: ../pages/medicos/consultar.php");
+    header('Location: /PF_Farmacia_WEB/medicos');
     exit;
 }
 
@@ -58,7 +58,7 @@ try {
 
     }
 
-    header("Location: ../pages/medicos/consultar.php");
+    header('Location: /PF_Farmacia_WEB/medicos');
     exit;
 
 } catch (\Throwable $e) {
@@ -69,6 +69,6 @@ try {
         "No fue posible eliminar el médico. La operación no se completó.";
     $_SESSION['tipo_mensaje'] = "danger";
 
-    header("Location: ../pages/medicos/consultar.php");
+    header('Location: /PF_Farmacia_WEB/medicos');
     exit;
 }
