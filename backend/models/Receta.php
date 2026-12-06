@@ -12,6 +12,7 @@ class Receta {
     private $Cantidad;
     private $Unidad;
     private $Indicaciones;
+    private $version;
 
     public function __construct(
         $id_Medico,
@@ -21,7 +22,8 @@ class Receta {
         $Cantidad,
         $Unidad,
         $Indicaciones,
-        $ID_Receta = null
+        $ID_Receta = null,
+        $version = null
     ) {
         $this->id_Medico = $id_Medico;
         $this->id_Paciente = $id_Paciente;
@@ -31,12 +33,17 @@ class Receta {
         $this->Unidad = $Unidad;
         $this->Indicaciones = $Indicaciones;
         $this->ID_Receta = $ID_Receta;
+        $this->version = $version;
     }
 
     // Getters
 
     public function getIdReceta() {
         return $this->ID_Receta;
+    }
+
+    public function getVersion() {
+        return $this->version;
     }
 
     public function getIdMedico() {
@@ -71,5 +78,9 @@ class Receta {
 
     public function setIdReceta($ID_Receta) {
         $this->ID_Receta = $ID_Receta;
+    }
+
+    public function setVersion($version) {
+        $this->version = $version;
     }
 }

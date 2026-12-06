@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Receta;
 use App\Interfaces\RecetaRepositoryInterface;
+use App\Support\ConcurrencyVersion;
 
 class RecetaService {
 
@@ -44,12 +45,13 @@ class RecetaService {
         }
 
         $this->validarReceta($receta);
+        $this->validarVersion($receta->getVersion());
 
         return $this->recetaRepository->actualizar($receta);
     }
 
     // Eliminar receta
-    public function eliminarReceta($id, $idUsuario, $nombreUsuario) {
+    public function eliminarReceta($id, $idUsuario, $nombreUsuario, $version) {
 
         if (!is_numeric($id) || (int)$id <= 0 || (string)(int)$id !== (string)$id) {
             throw new \InvalidArgumentException("El ID de la receta no es válido.");
@@ -71,10 +73,13 @@ class RecetaService {
             );
         }
 
+        $this->validarVersion($version);
+
         return $this->recetaRepository->eliminar(
             (int)$id,
             (int)$idUsuario,
-            trim($nombreUsuario)
+            trim($nombreUsuario),
+            $version
         );
     }
 
@@ -111,6 +116,7 @@ class RecetaService {
             if (!is_string($valor) || trim($valor) === '') {
                 throw new \InvalidArgumentException("El campo $nombre es obligatorio.");
             }
+
         }
 
         // ==========================================
@@ -268,5 +274,13 @@ class RecetaService {
             );
         }
 
+    }
+
+    private function validarVersion($version) {
+        if (!ConcurrencyVersion::isValid($version)) {
+            throw new \InvalidArgumentException(
+                "La versión de la receta no es válida. Recarga e inténtalo de nuevo."
+            );
+        }
     }
 }

@@ -30,11 +30,12 @@ class RecetaController {
     }
 
     // Eliminar receta
-    public function eliminar($id, $idUsuario, $nombreUsuario) {
+    public function eliminar($id, $idUsuario, $nombreUsuario, $version) {
         return $this->recetaService->eliminarReceta(
             $id,
             $idUsuario,
-            $nombreUsuario
+            $nombreUsuario,
+            $version
         );
     }
 
@@ -49,7 +50,8 @@ class RecetaController {
             $datos['Cantidad'],
             $datos['Unidad'],
             $datos['Indicaciones'],
-            $datos['ID_Receta']
+            $datos['ID_Receta'],
+            $datos['version'] ?? null
         );
 
         return $this->recetaService->actualizarReceta($receta);

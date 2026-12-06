@@ -35,7 +35,15 @@ try {
 
     $farmacia = new FarmaciaFacade();
 
-    $farmacia->actualizarReceta($_POST);
+    $actualizada = $farmacia->actualizarReceta($_POST);
+
+    if (!$actualizada) {
+        unset($_SESSION['datos_receta_edicion']);
+        $_SESSION['mensaje'] = "No se encontró la receta que intentas actualizar.";
+        $_SESSION['tipo_mensaje'] = "warning";
+        header('Location: /PF_Farmacia_WEB/recetas');
+        exit;
+    }
 
     unset($_SESSION['datos_receta_edicion']);
 
@@ -43,6 +51,15 @@ try {
     $_SESSION['tipo_mensaje'] = "success";
 
     header('Location: /PF_Farmacia_WEB/recetas');
+    exit;
+
+} catch (\App\Exceptions\ConcurrentModificationException $e) {
+
+    unset($_SESSION['datos_receta_edicion']);
+    $_SESSION['mensaje'] = $e->getMessage();
+    $_SESSION['tipo_mensaje'] = "warning";
+
+    header('Location: /PF_Farmacia_WEB/recetas/editar/' . urlencode((string)$id));
     exit;
 
 } catch (Throwable $e) {

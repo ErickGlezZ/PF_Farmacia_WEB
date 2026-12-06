@@ -50,7 +50,8 @@ try {
             'numero' => $paciente->getNumero(),
             'colonia' => $paciente->getColonia(),
             'codigoPostal' => $paciente->getCodigoPostal(),
-            'recetas' => $farmacia->contarRecetasPaciente($paciente->getIdPaciente())
+            'recetas' => $farmacia->contarRecetasPaciente($paciente->getIdPaciente()),
+            'version' => $paciente->getVersion()
         ];
     }
 

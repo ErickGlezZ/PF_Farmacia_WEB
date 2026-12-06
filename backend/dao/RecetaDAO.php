@@ -5,6 +5,8 @@ namespace App\DAO;
 use PDO;
 use App\Models\Receta;
 use App\Interfaces\RecetaRepositoryInterface;
+use App\Exceptions\ConcurrentModificationException;
+use App\Support\ConcurrencyVersion;
 
 class RecetaDAO implements RecetaRepositoryInterface {
 
@@ -17,29 +19,37 @@ class RecetaDAO implements RecetaRepositoryInterface {
     // Registrar receta
     public function guardar($receta) {
 
-        $sql = "INSERT INTO recetas
-                (id_Medico, id_Paciente, Medicamento, Fecha,
-                Cantidad, Unidad, Indicaciones)
-                VALUES
-                (:medico, :paciente, :medicamento, :fecha,
-                :cantidad, :unidad, :indicaciones)";
+        try {
+            $this->conexion->beginTransaction();
 
-        $consulta = $this->conexion->prepare($sql);
+            $sql = "INSERT INTO recetas
+                    (id_Medico, id_Paciente, Medicamento, Fecha,
+                    Cantidad, Unidad, Indicaciones)
+                    VALUES
+                    (:medico, :paciente, :medicamento, :fecha,
+                    :cantidad, :unidad, :indicaciones)";
 
-        $consulta->execute([
-            ':medico' => $receta->getIdMedico(),
-            ':paciente' => $receta->getIdPaciente(),
-            ':medicamento' => $receta->getMedicamento(),
-            ':fecha' => $receta->getFecha(),
-            ':cantidad' => $receta->getCantidad(),
-            ':unidad' => $receta->getUnidad(),
-            ':indicaciones' => $receta->getIndicaciones()
-        ]);
+            $consulta = $this->conexion->prepare($sql);
+            $consulta->execute([
+                ':medico' => $receta->getIdMedico(),
+                ':paciente' => $receta->getIdPaciente(),
+                ':medicamento' => $receta->getMedicamento(),
+                ':fecha' => $receta->getFecha(),
+                ':cantidad' => $receta->getCantidad(),
+                ':unidad' => $receta->getUnidad(),
+                ':indicaciones' => $receta->getIndicaciones()
+            ]);
 
-        $id = $this->conexion->lastInsertId();
-        $receta->setIdReceta($id);
+            $receta->setIdReceta($this->conexion->lastInsertId());
+            $this->conexion->commit();
 
-        return $receta;
+            return $receta;
+        } catch (\Throwable $e) {
+            if ($this->conexion->inTransaction()) {
+                $this->conexion->rollBack();
+            }
+            throw $e;
+        }
     }
 
     // Buscar receta por ID
@@ -81,38 +91,88 @@ class RecetaDAO implements RecetaRepositoryInterface {
     // Actualizar receta
     public function actualizar($receta) {
 
-        $sql = "UPDATE recetas SET
-                id_Medico = :medico,
-                id_Paciente = :paciente,
-                Medicamento = :medicamento,
-                Fecha = :fecha,
-                Cantidad = :cantidad,
-                Unidad = :unidad,
-                Indicaciones = :indicaciones
-                WHERE ID_Receta = :id";
+        try {
+            $this->conexion->beginTransaction();
 
-        $consulta = $this->conexion->prepare($sql);
+            $consultaActual = $this->conexion->prepare(
+                "SELECT * FROM recetas WHERE ID_Receta = :id FOR UPDATE"
+            );
+            $consultaActual->execute([':id' => $receta->getIdReceta()]);
+            $filaActual = $consultaActual->fetch();
 
-        return $consulta->execute([
-            ':medico' => $receta->getIdMedico(),
-            ':paciente' => $receta->getIdPaciente(),
-            ':medicamento' => $receta->getMedicamento(),
-            ':fecha' => $receta->getFecha(),
-            ':cantidad' => $receta->getCantidad(),
-            ':unidad' => $receta->getUnidad(),
-            ':indicaciones' => $receta->getIndicaciones(),
-            ':id' => $receta->getIdReceta()
-        ]);
+            if (!$filaActual) {
+                $this->conexion->commit();
+                return false;
+            }
+
+            if (
+                !hash_equals(
+                    $this->versionDeFila($filaActual),
+                    $receta->getVersion()
+                )
+            ) {
+                throw new ConcurrentModificationException(
+                    "Otro usuario modificó esta receta. Se muestran los datos actuales; revisa los cambios antes de volver a guardar."
+                );
+            }
+
+            $sql = "UPDATE recetas SET
+                    id_Medico = :medico,
+                    id_Paciente = :paciente,
+                    Medicamento = :medicamento,
+                    Fecha = :fecha,
+                    Cantidad = :cantidad,
+                    Unidad = :unidad,
+                    Indicaciones = :indicaciones
+                    WHERE ID_Receta = :id";
+
+            $consulta = $this->conexion->prepare($sql);
+            $consulta->execute([
+                ':medico' => $receta->getIdMedico(),
+                ':paciente' => $receta->getIdPaciente(),
+                ':medicamento' => $receta->getMedicamento(),
+                ':fecha' => $receta->getFecha(),
+                ':cantidad' => $receta->getCantidad(),
+                ':unidad' => $receta->getUnidad(),
+                ':indicaciones' => $receta->getIndicaciones(),
+                ':id' => $receta->getIdReceta()
+            ]);
+
+            $this->conexion->commit();
+            return true;
+        } catch (\Throwable $e) {
+            if ($this->conexion->inTransaction()) {
+                $this->conexion->rollBack();
+            }
+            throw $e;
+        }
     }
 
     // Eliminar receta y registrar quién realizó la eliminación
-    public function eliminar($id, $idUsuario, $nombreUsuario) {
+    public function eliminar($id, $idUsuario, $nombreUsuario, $version) {
 
         $idOperacion = $this->generarUUID();
 
         try {
 
             $this->conexion->beginTransaction();
+
+            $consultaActual = $this->conexion->prepare(
+                "SELECT * FROM recetas WHERE ID_Receta = :id FOR UPDATE"
+            );
+            $consultaActual->execute([':id' => $id]);
+            $filaActual = $consultaActual->fetch();
+
+            if (!$filaActual) {
+                $this->conexion->commit();
+                return false;
+            }
+
+            if (!hash_equals($this->versionDeFila($filaActual), $version)) {
+                throw new ConcurrentModificationException(
+                    "Otro usuario modificó esta receta. Recarga el listado antes de eliminarla."
+                );
+            }
 
             // Identificar al usuario que realiza la eliminación
             $sqlVariables = "
@@ -260,7 +320,21 @@ class RecetaDAO implements RecetaRepositoryInterface {
             $fila['Cantidad'],
             $fila['Unidad'],
             $fila['Indicaciones'],
-            $fila['ID_Receta']
+            $fila['ID_Receta'],
+            $this->versionDeFila($fila)
         );
+    }
+
+    private function versionDeFila($fila) {
+        return ConcurrencyVersion::fromRow($fila, [
+            'ID_Receta',
+            'id_Medico',
+            'id_Paciente',
+            'Medicamento',
+            'Fecha',
+            'Cantidad',
+            'Unidad',
+            'Indicaciones'
+        ]);
     }
 }

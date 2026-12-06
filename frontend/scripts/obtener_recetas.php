@@ -54,7 +54,8 @@ try {
             'fecha' => $receta->getFecha(),
             'cantidad' => $receta->getCantidad(),
             'unidad' => $receta->getUnidad(),
-            'indicaciones' => $receta->getIndicaciones()
+            'indicaciones' => $receta->getIndicaciones(),
+            'version' => $receta->getVersion()
         ];
     }
 
