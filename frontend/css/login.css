@@ -23,6 +23,22 @@ body {
     color: var(--text);
 }
 
+.logo-icon {
+    width: 43px;
+    height: 43px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 13px;
+
+    background: var(--color-green);
+    color: white;
+
+    font-size: 23px;
+}
+
 .login-container {
     display: flex;
     min-height: 100vh;
@@ -46,6 +62,8 @@ body {
     position: relative;
     overflow: hidden;
 }
+
+
 
 .login-information::after {
     content: "";

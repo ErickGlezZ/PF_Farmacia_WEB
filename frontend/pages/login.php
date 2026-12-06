@@ -70,9 +70,9 @@ if (empty($_SESSION['csrf_login'])) {
         <section class="login-information">
 
             <a href="/PF_Farmacia_WEB/" class="brand">
-                <span class="brand-icon">
-                    <i class="bi bi-plus-lg"></i>
-                </span>
+                <span class="logo-icon">
+                <i class="bi bi-capsule-pill"></i>
+            </span>
 
                 <span class="brand-text">
                     <strong>Farmacias R-X</strong>

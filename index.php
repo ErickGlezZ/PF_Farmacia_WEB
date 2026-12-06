@@ -30,7 +30,7 @@ session_start();
 <body>
 
     <!-- ================= NAVBAR ================= -->
-    <header class="navbar-wrapper" id="inicio">
+    <header class="navbar-wrapper">
         <nav class="navbar navbar-expand-lg">
             <div class="container">
 
@@ -47,7 +47,7 @@ session_start();
                 
                 <!-- Menú para computadoras -->
                 <div class="d-none d-lg-flex align-items-center gap-4 ms-auto">
-                    <a class="nav-link-custom active" href="#inicio">Inicio</a>
+                    <a class="nav-link-custom" href="#inicio">Inicio</a>
                     <a class="nav-link-custom" href="#nosotros">Nosotros</a>
                     <a class="nav-link-custom" href="#modulos">Módulos</a>
                     <a class="nav-link-custom" href="#beneficios">Beneficios</a>
@@ -89,7 +89,7 @@ session_start();
 
 
     <!-- ================= HERO ================= -->
-    <main>
+    <main id="inicio">
 
         <section class="hero-section">
             <div class="hero-decoration hero-decoration-one"></div>

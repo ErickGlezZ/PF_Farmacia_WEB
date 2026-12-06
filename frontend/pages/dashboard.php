@@ -890,7 +890,7 @@ $datosMedicosJSON = json_encode(
 
             <div class="dashboard-panel">
 
-                <form method="GET" action="/PF_Farmacia_WEB/dashboard">
+                <form id="formReporte" method="GET" action="/PF_Farmacia_WEB/dashboard">
 
                     <div class="filtros-reporte">
 
@@ -1050,6 +1050,8 @@ $datosMedicosJSON = json_encode(
                 </div>
 
             </div>
+
+            <div id="reporteResultados">
 
             <?php if ($errorReporte !== null): ?>
 
@@ -1264,7 +1266,7 @@ $datosMedicosJSON = json_encode(
 
                 </div>
 
-                <div class="dashboard-panel">
+            <div class="dashboard-panel">
 
                     <div class="tabla-dashboard">
 
@@ -1361,6 +1363,8 @@ $datosMedicosJSON = json_encode(
                     </div>
 
                 </div>
+
+            </div>
 
             </section>
 
@@ -1465,6 +1469,108 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
 });
+
+
+
+
+document.addEventListener('DOMContentLoaded', function () {
+
+    const formulario = document.getElementById('formReporte');
+
+    if (!formulario) return;
+
+    formulario.addEventListener('submit', async function (event) {
+
+        event.preventDefault();
+
+        const boton = formulario.querySelector('button[type="submit"]');
+        const textoOriginal = boton.innerHTML;
+
+        // Obtener los filtros seleccionados.
+        const datos = new FormData(formulario);
+
+        const parametros = new URLSearchParams(datos);
+
+        const url = new URL(
+            formulario.action,
+            window.location.origin
+        );
+
+        url.search = parametros.toString();
+
+        try {
+
+            // Mostrar estado de carga.
+            boton.disabled = true;
+
+            boton.innerHTML = `
+                <span class="spinner-border spinner-border-sm me-2"></span>
+                Generando reporte...
+            `;
+
+            const respuesta = await fetch(url, {
+                method: 'GET',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                credentials: 'same-origin'
+            });
+
+            if (!respuesta.ok) {
+                throw new Error('No fue posible generar el reporte.');
+            }
+
+            // Recibir el HTML generado por PHP.
+            const html = await respuesta.text();
+
+            const documento = new DOMParser().parseFromString(
+                html,
+                'text/html'
+            );
+
+            // Localizar los resultados nuevos.
+            const resultadosNuevos = documento.getElementById(
+                'reporteResultados'
+            );
+
+            const resultadosActuales = document.getElementById(
+                'reporteResultados'
+            );
+
+            if (!resultadosNuevos || !resultadosActuales) {
+                throw new Error('No se encontraron los resultados del reporte.');
+            }
+
+            // Actualizar exclusivamente la sección de resultados.
+            resultadosActuales.replaceWith(resultadosNuevos);
+
+            // Actualizar la URL sin recargar la página.
+            window.history.pushState(
+                {},
+                '',
+                url.pathname + url.search
+            );
+
+        } catch (error) {
+
+            console.error('Error al generar el reporte:', error);
+
+            alert(
+                'Ocurrió un problema al generar el reporte. Inténtalo nuevamente.'
+            );
+
+        } finally {
+
+            // Restaurar el botón.
+            boton.disabled = false;
+            boton.innerHTML = textoOriginal;
+
+        }
+
+    });
+
+});
+
 
 </script>
 

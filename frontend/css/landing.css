@@ -1,3 +1,9 @@
+/* =========================================================
+   FARMACIAS R-X | LANDING PAGE
+   Hoja de estilos alineada con el HTML actual.
+   Bootstrap 5.3.8 + Bootstrap Icons + Inter + Fraunces
+   ========================================================= */
+
 :root {
     --primary: #17344A;
     --primary-dark: #0F2634;
@@ -9,17 +15,18 @@
     --text: #22374A;
     --text-light: #6B7D89;
 
-    /* fondo tenue, no blanco puro */
     --paper: #EEF2EF;
     --paper-deep: #E3EAE4;
     --line: #D9E2DC;
     --white: #FBFCFB;
 
     --font: 'Inter', sans-serif;
-    --font-display: 'Fraunces', 'Inter', serif;
+    --font-display: var(--font);
 
-    --shadow-soft: 0 1px 2px rgba(15, 38, 52, 0.05), 0 12px 28px -8px rgba(15, 38, 52, 0.12);
-    --shadow-deep: 0 2px 4px rgba(15, 38, 52, 0.07), 0 28px 50px -14px rgba(15, 38, 52, 0.22);
+    --shadow-soft: 0 1px 2px rgba(15, 38, 52, 0.05),
+                   0 12px 28px -8px rgba(15, 38, 52, 0.12);
+    --shadow-deep: 0 2px 4px rgba(15, 38, 52, 0.07),
+                   0 28px 50px -14px rgba(15, 38, 52, 0.22);
 }
 
 * {
@@ -34,10 +41,14 @@ html {
 }
 
 body {
-    font-family: var(--font);
+    font-family: 'Inter', sans-serif;
     color: var(--text);
     background-color: var(--paper);
-    background-image: radial-gradient(circle at 1px 1px, rgba(23, 52, 74, 0.05) 1px, transparent 0);
+    background-image: radial-gradient(
+        circle at 1px 1px,
+        rgba(23, 52, 74, 0.05) 1px,
+        transparent 0
+    );
     background-size: 24px 24px;
     overflow-x: hidden;
 }
@@ -46,26 +57,32 @@ a {
     text-decoration: none;
 }
 
+button,
+a {
+    -webkit-tap-highlight-color: transparent;
+}
+
 .section-padding {
     padding: 108px 0;
 }
 
 ::selection {
     background: var(--green);
-    color: white;
+    color: #fff;
 }
 
 
-/* =========================================
+/* =========================================================
    NAVBAR
-   ========================================= */
+   ========================================================= */
 
 .navbar-wrapper {
     position: sticky;
     top: 0;
     z-index: 1000;
-    background: rgba(238, 242, 239, 0.88);
+    background: rgba(238, 242, 239, 0.92);
     backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
     border-bottom: 1px solid var(--line);
 }
 
@@ -88,14 +105,16 @@ a {
 .brand-icon {
     width: 44px;
     height: 44px;
+    flex-shrink: 0;
     border-radius: 12px;
     background: var(--primary);
-    color: white;
+    color: #fff;
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: 21px;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 6px 14px -4px rgba(15, 38, 52, 0.4);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14),
+                0 6px 14px -4px rgba(15, 38, 52, 0.4);
 }
 
 .brand-logo strong {
@@ -124,7 +143,7 @@ a {
     font-weight: 600;
     color: #57707E;
     padding-bottom: 3px;
-    transition: 0.2s;
+    transition: color 0.2s ease;
 }
 
 .nav-link-custom::after {
@@ -156,13 +175,13 @@ a {
     border-radius: 8px;
     font-size: 13px;
     font-weight: 700;
-    transition: 0.2s;
+    transition: 0.2s ease;
 }
 
 .btn-login:hover {
     background: var(--primary);
     border-color: var(--primary);
-    color: white;
+    color: #fff;
     box-shadow: 0 10px 22px -8px rgba(23, 52, 74, 0.55);
     transform: translateY(-2px);
 }
@@ -175,6 +194,15 @@ a {
     color: var(--primary);
     border-radius: 9px;
     font-size: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: 0.2s ease;
+}
+
+.mobile-menu-btn:hover {
+    background: var(--green-light);
+    border-color: #B9D6C8;
 }
 
 .mobile-menu {
@@ -197,6 +225,7 @@ a {
     font-size: 14px;
     font-weight: 600;
     border-radius: 7px;
+    transition: 0.2s ease;
 }
 
 .mobile-menu a:hover {
@@ -206,14 +235,22 @@ a {
 
 .mobile-menu .mobile-login {
     background: var(--primary);
-    color: white;
+    color: #fff;
     margin-top: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.mobile-menu .mobile-login:hover {
+    background: var(--green-deep);
+    color: #fff;
 }
 
 
-/* =========================================
+/* =========================================================
    HERO
-   ========================================= */
+   ========================================================= */
 
 .hero-section {
     min-height: 700px;
@@ -276,7 +313,7 @@ a {
 
 .hero-content h1 {
     font-family: var(--font-display);
-    color: #FFFFFF;
+    color: #fff;
     font-size: clamp(36px, 4.3vw, 54px);
     font-weight: 600;
     line-height: 1.2;
@@ -311,25 +348,27 @@ a {
     padding: 15px 24px;
     font-size: 13.5px;
     font-weight: 700;
-    box-shadow: 0 10px 24px -8px rgba(47, 174, 134, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.25);
-    transition: 0.22s;
+    box-shadow: 0 10px 24px -8px rgba(47, 174, 134, 0.55),
+                inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    transition: 0.22s ease;
 }
 
 .btn-primary-custom:hover {
     background: #5FE3B8;
     color: #0D2A20;
     transform: translateY(-3px);
-    box-shadow: 0 16px 34px -8px rgba(95, 227, 184, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    box-shadow: 0 16px 34px -8px rgba(95, 227, 184, 0.65),
+                inset 0 1px 0 rgba(255, 255, 255, 0.35);
 }
 
 .btn-outline-custom {
     border: 1px solid rgba(255, 255, 255, 0.3);
-    color: white;
+    color: #fff;
     border-radius: 9px;
     padding: 14px 22px;
     font-size: 13.5px;
     font-weight: 700;
-    transition: 0.22s;
+    transition: 0.22s ease;
 }
 
 .btn-outline-custom:hover {
@@ -349,6 +388,7 @@ a {
 .trust-icon {
     width: 44px;
     height: 44px;
+    flex-shrink: 0;
     background: rgba(255, 255, 255, 0.07);
     border: 1px solid rgba(255, 255, 255, 0.12);
     color: #7FD9B4;
@@ -362,7 +402,7 @@ a {
 .hero-trust strong {
     display: block;
     font-size: 12.5px;
-    color: white;
+    color: #fff;
 }
 
 .hero-trust span {
@@ -373,127 +413,209 @@ a {
 }
 
 
-/* =========================================
-   HERO VISUAL — ficha clínica relacional
-   (reemplaza el típico mockup de dashboard)
-   ========================================= */
+/* =========================================================
+   HERO VISUAL - vista previa del dashboard
+   Estas clases corresponden al HTML actual.
+   ========================================================= */
 
 .hero-visual {
     position: relative;
-    max-width: 480px;
+    max-width: 500px;
     margin: 0 auto;
-    padding: 20px 10px;
+    padding: 28px 12px;
 }
 
 .visual-glow {
     position: absolute;
-    width: 80%;
-    height: 80%;
+    width: 82%;
+    height: 82%;
     background: rgba(111, 218, 178, 0.16);
     filter: blur(70px);
     border-radius: 50%;
     top: 8%;
-    left: 12%;
+    left: 9%;
 }
 
-.record-chain {
+.dashboard-preview {
     position: relative;
     z-index: 2;
-    display: flex;
-    flex-direction: column;
-}
-
-.record-card {
-    background: var(--white);
-    border: 1px solid rgba(255, 255, 255, 0.5);
-    border-radius: 14px;
-    padding: 18px 20px;
+    padding: 25px;
+    background: rgba(251, 252, 251, 0.97);
+    border: 1px solid rgba(255, 255, 255, 0.65);
+    border-radius: 19px;
     box-shadow: var(--shadow-deep);
+    transform: perspective(1000px) rotateY(-4deg) rotateX(2deg);
 }
 
-.record-card-doctor {
-    transform: rotate(-1.4deg) translateX(-6px);
+.preview-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 19px;
+    border-bottom: 1px solid var(--line);
 }
 
-.record-card-patient {
-    transform: rotate(1deg) translateX(14px);
-    z-index: 3;
-}
-
-.record-card-rx {
-    transform: rotate(-0.6deg) translateX(-2px);
-}
-
-.record-top {
+.preview-brand {
     display: flex;
     align-items: center;
     gap: 10px;
-    margin-bottom: 10px;
 }
 
-.record-icon {
-    width: 32px;
-    height: 32px;
-    border-radius: 9px;
+.preview-logo {
+    width: 39px;
+    height: 39px;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 15px;
-    color: #4776A0;
-    background: #E9F1F8;
+    background: var(--primary);
+    color: #fff;
+    border-radius: 11px;
+    font-size: 19px;
 }
 
-.record-icon-green {
-    color: var(--green);
+.preview-brand strong {
+    display: block;
+    color: var(--primary);
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.preview-brand small {
+    display: block;
+    color: var(--text-light);
+    font-size: 10px;
+    margin-top: 3px;
+}
+
+.preview-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--green-deep);
+    background: var(--green-light);
+    border-radius: 20px;
+    padding: 6px 9px;
+    font-size: 9px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.preview-indicator i {
+    font-size: 6px;
+}
+
+.preview-welcome {
+    padding: 23px 0 18px;
+}
+
+.preview-welcome small {
+    color: var(--green-deep);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1.1px;
+}
+
+.preview-welcome h4 {
+    color: var(--primary-dark);
+    font-family: var(--font-display);
+    font-size: 23px;
+    font-weight: 600;
+    margin: 7px 0 4px;
+}
+
+.preview-welcome p {
+    color: var(--text-light);
+    font-size: 11px;
+    margin: 0;
+}
+
+.preview-cards {
+    display: grid;
+    gap: 10px;
+}
+
+.preview-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 65px;
+    padding: 11px 13px;
+    background: #F4F7F5;
+    border: 1px solid #E7EDE8;
+    border-radius: 11px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.preview-card:hover {
+    transform: translateX(4px);
+    box-shadow: 0 7px 16px rgba(15, 38, 52, 0.08);
+}
+
+.preview-card-icon {
+    width: 39px;
+    height: 39px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    font-size: 18px;
+}
+
+.icon-blue {
+    color: #4776A0;
+    background: #E5EEF6;
+}
+
+.icon-green {
+    color: var(--green-deep);
     background: var(--green-light);
 }
 
-.record-icon-purple {
+.icon-purple {
     color: var(--purple);
     background: #F0ECF8;
 }
 
-.record-tag {
-    font-size: 11px;
-    font-weight: 700;
-    color: var(--text-light);
+.preview-card > div:nth-child(2) {
+    min-width: 0;
 }
 
-.record-name {
+.preview-card span {
     display: block;
-    font-size: 15px;
-    color: var(--primary);
-    font-weight: 700;
+    color: var(--text-light);
+    font-size: 10px;
     margin-bottom: 3px;
 }
 
-.record-meta {
+.preview-card strong {
     display: block;
-    font-size: 11.5px;
-    color: var(--text-light);
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: 800;
 }
 
-.record-link {
+.preview-arrow {
+    margin-left: auto;
+    color: #91A5AC;
+    font-size: 14px;
+}
+
+.preview-footer {
     display: flex;
-    flex-direction: column;
     align-items: center;
-    height: 30px;
-    margin: -2px 0;
-    z-index: 1;
-    position: relative;
+    gap: 8px;
+    margin-top: 17px;
+    padding-top: 15px;
+    border-top: 1px solid var(--line);
+    color: var(--text-light);
+    font-size: 10px;
 }
 
-.record-node {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: #9AB0B9;
-}
-
-.record-thread {
-    flex: 1;
-    width: 1px;
-    background: repeating-linear-gradient(to bottom, #9AB0B9 0, #9AB0B9 4px, transparent 4px, transparent 8px);
+.preview-footer i {
+    color: var(--green);
+    font-size: 13px;
 }
 
 .floating-card {
@@ -511,8 +633,13 @@ a {
 }
 
 .floating-card-top {
-    top: -14px;
-    right: -18px;
+    top: 0;
+    right: -17px;
+}
+
+.floating-card-bottom {
+    bottom: 0;
+    left: -20px;
 }
 
 .floating-icon {
@@ -526,6 +653,11 @@ a {
     background: var(--green-light);
     border-radius: 9px;
     font-size: 16px;
+}
+
+.floating-icon-blue {
+    color: #4776A0;
+    background: #E9F1F8;
 }
 
 .floating-card strong {
@@ -556,6 +688,7 @@ a {
     font-size: 11px;
     font-weight: 600;
     color: #93AAB1;
+    transition: color 0.2s ease;
 }
 
 .scroll-indicator:hover {
@@ -563,9 +696,9 @@ a {
 }
 
 
-/* =========================================
+/* =========================================================
    ETIQUETAS Y TITULOS GENERALES
-   ========================================= */
+   ========================================================= */
 
 .section-label {
     display: inline-block;
@@ -609,46 +742,31 @@ a {
 }
 
 
-/* =========================================
-   NOSOTROS — grid asimétrico, no 3 tarjetas iguales
-   ========================================= */
+/* =========================================================
+   NOSOTROS
+   ========================================================= */
 
 .about-section {
     background: var(--paper);
 }
 
-.about-grid {
-    display: grid;
-    grid-template-columns: 1.3fr 1fr 1fr;
-    grid-template-rows: auto auto;
-    gap: 22px;
-}
-
-.about-lead {
-    grid-column: 1 / 2;
-    grid-row: 1 / 3;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    padding-right: 20px;
+.about-features {
+    margin-top: 42px;
 }
 
 .about-feature {
+    height: 100%;
     background: var(--white);
     border: 1px solid var(--line);
     border-radius: 14px;
     padding: 28px 26px;
     box-shadow: var(--shadow-soft);
-    transition: 0.25s;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 
 .about-feature:hover {
     transform: translateY(-5px);
     box-shadow: var(--shadow-deep);
-}
-
-.about-feature-large {
-    grid-column: 2 / 4;
 }
 
 .feature-icon {
@@ -692,9 +810,9 @@ a {
 }
 
 
-/* =========================================
-   MODULOS — flujo conectado (no tarjetas sueltas)
-   ========================================= */
+/* =========================================================
+   MODULOS
+   ========================================================= */
 
 .modules-section {
     background: var(--paper-deep);
@@ -706,7 +824,7 @@ a {
     align-items: flex-end;
     justify-content: space-between;
     gap: 35px;
-    margin-bottom: 55px;
+    margin-bottom: 48px;
 }
 
 .heading-description {
@@ -714,32 +832,33 @@ a {
     margin: 0 0 5px;
 }
 
-.module-flow {
+.module-card {
     position: relative;
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 0;
+    height: 100%;
+    padding: 28px 27px;
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: 15px;
+    box-shadow: var(--shadow-soft);
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
 }
 
-.module-flow::before {
-    content: "";
-    position: absolute;
-    top: 28px;
-    left: 56px;
-    right: 56px;
-    height: 1px;
-    background: repeating-linear-gradient(to right, #C3D2CB 0, #C3D2CB 6px, transparent 6px, transparent 12px);
-    z-index: 0;
+.module-card:hover {
+    transform: translateY(-7px);
+    box-shadow: var(--shadow-deep);
 }
 
-.module-step {
-    position: relative;
-    z-index: 1;
-    padding: 0 18px;
+.module-card-featured {
+    border-color: #B9D6C8;
+    box-shadow: 0 1px 2px rgba(39, 155, 120, 0.08),
+                0 20px 40px -14px rgba(39, 155, 120, 0.22);
 }
 
-.module-step-marker {
-    margin-bottom: 26px;
+.module-card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 25px;
 }
 
 .module-icon {
@@ -751,7 +870,6 @@ a {
     justify-content: center;
     font-size: 24px;
     box-shadow: var(--shadow-soft);
-    border: 4px solid var(--paper-deep);
 }
 
 .module-blue {
@@ -769,65 +887,61 @@ a {
     color: var(--purple);
 }
 
-.module-step-body {
-    background: var(--white);
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    padding: 26px;
-    box-shadow: var(--shadow-soft);
-    height: 100%;
-    transition: 0.25s;
+.module-number {
+    color: #A7B6B1;
+    font-family: var(--font-display);
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 1;
 }
 
-.module-step:hover .module-step-body {
-    transform: translateY(-6px);
-    box-shadow: var(--shadow-deep);
-}
-
-.module-step-featured .module-step-body {
-    border-color: #B9D6C8;
-    box-shadow: 0 1px 2px rgba(39, 155, 120, 0.08), 0 20px 40px -14px rgba(39, 155, 120, 0.28);
-}
-
-.module-step-body h4 {
+.module-card h4 {
     font-family: var(--font-display);
     color: var(--primary);
-    font-size: 17px;
+    font-size: 19px;
     font-weight: 600;
     margin-bottom: 12px;
 }
 
-.module-step-body p {
+.module-card > p {
     color: var(--text-light);
     font-size: 12.5px;
     line-height: 1.85;
-    margin-bottom: 18px;
+    min-height: 88px;
+    margin-bottom: 20px;
 }
 
-.module-detail-list {
-    list-style: none;
-    border-top: 1px solid var(--line);
-    padding-top: 16px;
+.module-divider {
+    height: 1px;
+    background: var(--line);
+    margin: 20px 0 18px;
 }
 
-.module-detail-list li {
+.module-detail {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: 9px;
     color: #536876;
     font-size: 11.5px;
-    margin-bottom: 11px;
+    line-height: 1.6;
+    margin-bottom: 12px;
 }
 
-.module-detail-list li i {
+.module-detail:last-child {
+    margin-bottom: 0;
+}
+
+.module-detail i {
+    flex-shrink: 0;
     color: var(--green);
-    font-size: 13px;
+    font-size: 14px;
+    margin-top: 1px;
 }
 
 
-/* =========================================
+/* =========================================================
    BENEFICIOS
-   ========================================= */
+   ========================================================= */
 
 .benefits-section {
     background: var(--paper);
@@ -877,7 +991,7 @@ a {
     font-size: 24px;
     font-weight: 600;
     line-height: 1.35;
-    color: white;
+    color: #fff;
     margin-bottom: 13px;
 }
 
@@ -974,9 +1088,9 @@ a {
 }
 
 
-/* =========================================
+/* =========================================================
    CTA
-   ========================================= */
+   ========================================================= */
 
 .cta-section {
     padding: 90px 0;
@@ -1034,7 +1148,7 @@ a {
 
 .cta-content h2 {
     font-family: var(--font-display);
-    color: white;
+    color: #fff;
     font-size: clamp(26px, 3.3vw, 35px);
     font-weight: 600;
     line-height: 1.35;
@@ -1052,13 +1166,14 @@ a {
 .btn-cta {
     display: inline-block;
     background: #2FAE86;
-    color: white;
+    color: #fff;
     padding: 15px 26px;
     border-radius: 9px;
     font-size: 13.5px;
     font-weight: 700;
-    box-shadow: 0 12px 28px -8px rgba(47, 174, 134, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.22);
-    transition: 0.22s;
+    box-shadow: 0 12px 28px -8px rgba(47, 174, 134, 0.5),
+                inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    transition: 0.22s ease;
 }
 
 .btn-cta:hover {
@@ -1069,9 +1184,9 @@ a {
 }
 
 
-/* =========================================
+/* =========================================================
    FOOTER
-   ========================================= */
+   ========================================================= */
 
 .footer-section {
     background: #0B1F2C;
@@ -1079,11 +1194,11 @@ a {
 }
 
 .footer-brand {
-    color: white;
+    color: #fff;
 }
 
 .footer-brand:hover {
-    color: white;
+    color: #fff;
 }
 
 .footer-brand .brand-icon {
@@ -1092,7 +1207,7 @@ a {
 }
 
 .footer-brand strong {
-    color: white;
+    color: #fff;
 }
 
 .footer-brand small {
@@ -1108,7 +1223,7 @@ a {
 }
 
 .footer-section h6 {
-    color: white;
+    color: #fff;
     font-size: 12px;
     font-weight: 700;
     margin-bottom: 20px;
@@ -1120,7 +1235,7 @@ a {
     color: #93A8B4;
     font-size: 11.5px;
     margin-bottom: 13px;
-    transition: 0.2s;
+    transition: color 0.2s ease;
 }
 
 .footer-section .col-6 a:hover,
@@ -1142,10 +1257,11 @@ a {
     font-size: 12.5px;
     font-weight: 700;
     margin-top: 8px;
+    transition: color 0.2s ease;
 }
 
 .footer-login:hover {
-    color: white;
+    color: #fff;
 }
 
 .footer-bottom {
@@ -1164,17 +1280,20 @@ a {
     font-size: 10.5px;
 }
 
+.footer-bottom a {
+    transition: color 0.2s ease;
+}
+
 .footer-bottom a:hover {
     color: #6ED4B2;
 }
 
 
-/* =========================================
-   RESPONSIVE
-   ========================================= */
+/* =========================================================
+   RESPONSIVE - TABLET
+   ========================================================= */
 
 @media (max-width: 991px) {
-
     .section-padding {
         padding: 78px 0;
     }
@@ -1206,13 +1325,22 @@ a {
     }
 
     .hero-visual {
-        max-width: 420px;
+        max-width: 440px;
         margin-top: 30px;
     }
 
+    .dashboard-preview {
+        transform: none;
+    }
+
     .floating-card-top {
-        top: -10px;
-        right: 6px;
+        top: 0;
+        right: 0;
+    }
+
+    .floating-card-bottom {
+        bottom: 0;
+        left: 0;
     }
 
     .hero-bottom {
@@ -1228,37 +1356,21 @@ a {
         margin-top: 15px;
     }
 
-    .about-grid {
-        grid-template-columns: 1fr 1fr;
-    }
-
-    .about-lead {
-        grid-column: 1 / 3;
-        grid-row: 1;
-        padding-right: 0;
-    }
-
-    .about-feature-large {
-        grid-column: 1 / 2;
-    }
-
-    .module-flow {
-        grid-template-columns: 1fr;
-        gap: 46px;
-    }
-
-    .module-flow::before {
-        display: none;
-    }
-
     .benefits-content {
         padding-left: 0;
+    }
+
+    .module-card > p {
+        min-height: 0;
     }
 }
 
 
-@media (max-width: 767px) {
+/* =========================================================
+   RESPONSIVE - MOVIL
+   ========================================================= */
 
+@media (max-width: 767px) {
     .navbar {
         min-height: 70px;
     }
@@ -1285,25 +1397,72 @@ a {
         font-size: 13.5px;
     }
 
-    .about-grid {
-        grid-template-columns: 1fr;
+    .hero-label {
+        font-size: 10.5px;
     }
 
-    .about-lead,
-    .about-feature-large {
-        grid-column: 1;
+    .hero-visual {
+        max-width: 430px;
+        padding: 25px 10px 35px;
     }
 
-    .about-lead {
-        grid-row: auto;
+    .dashboard-preview {
+        padding: 19px;
+    }
+
+    .preview-welcome h4 {
+        font-size: 20px;
+    }
+
+    .floating-card {
+        padding: 10px 12px;
+        gap: 8px;
+    }
+
+    .floating-card-top {
+        right: 0;
+    }
+
+    .floating-card-bottom {
+        left: 0;
+    }
+
+    .floating-icon {
+        width: 30px;
+        height: 30px;
+        font-size: 14px;
+    }
+
+    .floating-card strong {
+        font-size: 10.5px;
+    }
+
+    .floating-card small {
+        font-size: 9px;
     }
 
     .section-title {
         font-size: 28px;
     }
 
-    .module-step-body {
-        padding: 22px;
+    .about-features {
+        margin-top: 30px;
+    }
+
+    .about-feature {
+        padding: 24px;
+    }
+
+    .section-heading {
+        margin-bottom: 32px;
+    }
+
+    .module-card {
+        padding: 24px;
+    }
+
+    .module-card h4 {
+        font-size: 18px;
     }
 
     .benefits-visual {
@@ -1318,6 +1477,15 @@ a {
         font-size: 21px;
     }
 
+    .benefit-decoration {
+        width: 130px;
+        height: 130px;
+    }
+
+    .benefits-content {
+        padding-top: 10px;
+    }
+
     .cta-section {
         padding: 72px 0;
     }
@@ -1329,8 +1497,11 @@ a {
 }
 
 
-@media (max-width: 400px) {
+/* =========================================================
+   RESPONSIVE - TELEFONOS PEQUEÑOS
+   ========================================================= */
 
+@media (max-width: 400px) {
     .hero-content h1 {
         font-size: 32px;
     }
@@ -1343,9 +1514,64 @@ a {
         width: 100%;
     }
 
-    .record-card-doctor,
-    .record-card-patient,
-    .record-card-rx {
-        transform: none;
+    .dashboard-preview {
+        padding: 15px;
+    }
+
+    .preview-brand strong {
+        font-size: 11px;
+    }
+
+    .preview-brand small {
+        font-size: 9px;
+    }
+
+    .preview-indicator {
+        padding: 5px 7px;
+        font-size: 8px;
+    }
+
+    .preview-welcome h4 {
+        font-size: 18px;
+    }
+
+    .preview-card {
+        min-height: 59px;
+        padding: 9px;
+        gap: 9px;
+    }
+
+    .preview-card-icon {
+        width: 34px;
+        height: 34px;
+        font-size: 16px;
+    }
+
+    .floating-card {
+        max-width: 190px;
+    }
+
+    .floating-card-bottom {
+        bottom: -5px;
+    }
+
+    .benefit-main-card {
+        padding: 23px;
+    }
+}
+
+
+/* =========================================================
+   ACCESIBILIDAD: MOVIMIENTO REDUCIDO
+   ========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
     }
 }
