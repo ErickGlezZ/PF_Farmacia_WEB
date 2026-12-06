@@ -189,7 +189,11 @@ class RecetaService {
         $unidadesPermitidas = [
             'Tabletas',
             'Cápsulas',
-            'Mililitros',
+            'Mililitros (ml)',
+            'Miligramos (mg)',
+            'Gramos (g)',
+            'Inyecciones',
+            'Disparadores',
             'Gotas',
             'Piezas',
             'Sobres',

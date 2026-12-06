@@ -488,15 +488,19 @@ $version = $datosReceta['version'] ?? $receta->getVersion();
                                         <option value="">Selecciona</option>
 
                                         <?php
-                                        $unidades = [
-                                            'Tabletas',
-                                            'Cápsulas',
-                                            'Mililitros',
-                                            'Gotas',
-                                            'Piezas',
-                                            'Sobres',
-                                            'Aplicaciones'
-                                        ];
+                                            $unidades = [
+                                                    'Tabletas',
+                                                    'Cápsulas',
+                                                    'Mililitros (ml)',
+                                                    'Miligramos (mg)',
+                                                    'Gramos (g)',
+                                                    'Inyecciones',
+                                                    'Disparadores',
+                                                    'Gotas',
+                                                    'Piezas',
+                                                    'Sobres',
+                                                    'Aplicaciones'
+                                                ];
                                         ?>
 
                                         <?php foreach ($unidades as $unidadItem): ?>
@@ -982,7 +986,11 @@ document.addEventListener('DOMContentLoaded', function () {
         const valido = [
             'Tabletas',
             'Cápsulas',
-            'Mililitros',
+            'Mililitros (ml)',
+            'Miligramos (mg)',
+            'Gramos (g)',
+            'Inyecciones',
+            'Disparadores',
             'Gotas',
             'Piezas',
             'Sobres',

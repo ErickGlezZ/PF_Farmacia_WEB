@@ -475,7 +475,11 @@ $fechaMinima = $hoy->modify('-5 years')->format('Y-m-d');
                                             $unidades = [
                                                 'Tabletas',
                                                 'Cápsulas',
-                                                'Mililitros',
+                                                'Mililitros (ml)',
+                                                'Miligramos (mg)',
+                                                'Gramos (g)',
+                                                'Inyecciones',
+                                                'Disparadores',
                                                 'Gotas',
                                                 'Piezas',
                                                 'Sobres',
