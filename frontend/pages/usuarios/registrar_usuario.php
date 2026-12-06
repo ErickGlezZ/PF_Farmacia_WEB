@@ -12,6 +12,13 @@ AuthMiddleware::requireRole(
     '/PF_Farmacia_WEB/login'
 );
 
+// Recuperar los datos anteriores si hubo un error.
+$datosUsuario = $_SESSION['datos_usuario'] ?? [];
+
+// Eliminar los datos temporales de la sesión.
+// Las variables locales conservan los valores para mostrarlos.
+unset($_SESSION['datos_usuario']);
+
 ?>
 
 <!DOCTYPE html>
@@ -75,6 +82,7 @@ AuthMiddleware::requireRole(
                             name="nombre"
                             class="form-control"
                             maxlength="100"
+                            value="<?= htmlspecialchars($datosUsuario['nombre'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
                             required
                         >
 
@@ -91,6 +99,7 @@ AuthMiddleware::requireRole(
                             minlength="3"
                             maxlength="50"
                             pattern="[a-zA-Z0-9_.-]+"
+                            value="<?= htmlspecialchars($datosUsuario['usuario'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
                             required
                         >
 
@@ -113,15 +122,21 @@ AuthMiddleware::requireRole(
                             required
                         >
 
-                            <option value="" selected disabled>
+                            <option value="" disabled <?= empty($datosUsuario['rol']) ? 'selected' : '' ?>>
                                 Selecciona el tipo de cuenta
                             </option>
 
-                            <option value="Empleado">
+                            <option
+                                value="Empleado"
+                                <?= ($datosUsuario['rol'] ?? '') === 'Empleado' ? 'selected' : '' ?>
+                            >
                                 Empleado
                             </option>
 
-                            <option value="Administrador">
+                            <option
+                                value="Administrador"
+                                <?= ($datosUsuario['rol'] ?? '') === 'Administrador' ? 'selected' : '' ?>
+                            >
                                 Administrador
                             </option>
 
