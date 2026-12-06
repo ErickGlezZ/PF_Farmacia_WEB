@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Paciente;
 use App\Interfaces\PacienteRepositoryInterface;
 use App\Interfaces\MedicoRepositoryInterface;
+use App\Support\ConcurrencyVersion;
 
 class PacienteService {
 
@@ -61,12 +62,13 @@ class PacienteService {
         }
 
         $this->validarPaciente($paciente);
+        $this->validarVersion($paciente->getVersion());
 
         return $this->pacienteRepository->actualizar($paciente);
     }
 
     // Eliminar paciente
-    public function eliminarPaciente($id, $idUsuario, $nombreUsuario) {
+    public function eliminarPaciente($id, $idUsuario, $nombreUsuario, $version) {
 
         if (
             !is_numeric($id) ||
@@ -97,10 +99,13 @@ class PacienteService {
             );
         }
 
+        $this->validarVersion($version);
+
         return $this->pacienteRepository->eliminar(
             (int)$id,
             (int)$idUsuario,
-            trim($nombreUsuario)
+            trim($nombreUsuario),
+            $version
         );
     }
 
@@ -158,6 +163,7 @@ class PacienteService {
                     "El campo $nombreCampo es obligatorio."
                 );
             }
+
         }
 
         // Validar SSN
@@ -285,6 +291,14 @@ class PacienteService {
                     "El médico de cabecera seleccionado no existe."
                 );
             }
+        }
+    }
+
+    private function validarVersion($version) {
+        if (!ConcurrencyVersion::isValid($version)) {
+            throw new \InvalidArgumentException(
+                "La versión del paciente no es válida. Recarga e inténtalo de nuevo."
+            );
         }
     }
 }

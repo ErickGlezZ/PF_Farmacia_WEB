@@ -14,6 +14,7 @@ class Paciente {
     private $Numero;
     private $Colonia;
     private $Codigo_Postal;
+    private $version;
 
     public function __construct(
         $SSN,
@@ -26,7 +27,8 @@ class Paciente {
         $Numero,
         $Colonia,
         $Codigo_Postal,
-        $id_Paciente = null
+        $id_Paciente = null,
+        $version = null
     ) {
         $this->SSN = $SSN;
         $this->Nombre = $Nombre;
@@ -39,12 +41,17 @@ class Paciente {
         $this->Colonia = $Colonia;
         $this->Codigo_Postal = $Codigo_Postal;
         $this->id_Paciente = $id_Paciente;
+        $this->version = $version;
     }
 
     // Getters
 
     public function getIdPaciente() {
         return $this->id_Paciente;
+    }
+
+    public function getVersion() {
+        return $this->version;
     }
 
     public function getSSN() {
@@ -91,5 +98,9 @@ class Paciente {
 
     public function setIdPaciente($id_Paciente) {
         $this->id_Paciente = $id_Paciente;
+    }
+
+    public function setVersion($version) {
+        $this->version = $version;
     }
 }

@@ -151,9 +151,14 @@ class FarmaciaFacade {
         return $this->pacienteController->actualizar($datos);
     }
 
-    public function eliminarPaciente($id, $idUsuario, $nombreUsuario) {
+    public function eliminarPaciente($id, $idUsuario, $nombreUsuario, $version) {
 
-        return $this->pacienteController->eliminar($id, $idUsuario, $nombreUsuario);
+        return $this->pacienteController->eliminar(
+            $id,
+            $idUsuario,
+            $nombreUsuario,
+            $version
+        );
     }
 
     public function filtrarPacientes($filtros) {
@@ -185,11 +190,12 @@ class FarmaciaFacade {
         return $this->recetaController->actualizar($datos);
     }
 
-    public function eliminarReceta($id, $idUsuario, $nombreUsuario) {
+    public function eliminarReceta($id, $idUsuario, $nombreUsuario, $version) {
         return $this->recetaController->eliminar(
             $id,
             $idUsuario,
-            $nombreUsuario
+            $nombreUsuario,
+            $version
         );
     }
 

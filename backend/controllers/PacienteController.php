@@ -35,9 +35,13 @@ class PacienteController {
     }
 
     // Eliminar paciente
-    public function eliminar($id, $idUsuario, $nombreUsuario) {
+    public function eliminar($id, $idUsuario, $nombreUsuario, $version) {
 
-        return $this->pacienteService->eliminarPaciente($id, $idUsuario, $nombreUsuario
+        return $this->pacienteService->eliminarPaciente(
+            $id,
+            $idUsuario,
+            $nombreUsuario,
+            $version
         );
     }
 
@@ -57,7 +61,8 @@ class PacienteController {
             $datos['Numero'],
             $datos['Colonia'],
             $datos['Codigo_Postal'],
-            $datos['id_Paciente']
+            $datos['id_Paciente'],
+            $datos['version'] ?? null
         );
 
         return $this->pacienteService->actualizarPaciente($paciente);

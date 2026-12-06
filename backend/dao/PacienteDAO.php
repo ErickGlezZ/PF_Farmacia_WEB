@@ -5,6 +5,9 @@ namespace App\DAO;
 use PDO;
 use App\Models\Paciente;
 use App\Interfaces\PacienteRepositoryInterface;
+use App\Exceptions\ConcurrentModificationException;
+use App\Support\ConcurrencyVersion;
+use App\Support\MySqlAdvisoryLock;
 
 class PacienteDAO implements PacienteRepositoryInterface {
 
@@ -17,32 +20,59 @@ class PacienteDAO implements PacienteRepositoryInterface {
     // Registrar paciente
     public function guardar($paciente) {
 
-        $sql = "INSERT INTO pacientes
-                (SSN, Nombre, Primer_Ape, Segundo_Ape, Edad,
-                id_Medico_Cabecera, Calle, Numero, Colonia, Codigo_Postal)
-                VALUES
-                (:ssn, :nombre, :primer_ap, :segundo_ape, :edad,
-                :medico, :calle, :numero, :colonia, :codigo_postal)";
+        $nombreBloqueo = MySqlAdvisoryLock::acquire(
+            $this->conexion,
+            'pat',
+            $paciente->getSSN()
+        );
 
-        $consulta = $this->conexion->prepare($sql);
+        try {
+            $this->conexion->beginTransaction();
 
-        $consulta->execute([
-            ':ssn' => $paciente->getSSN(),
-            ':nombre' => $paciente->getNombre(),
-            ':primer_ap' => $paciente->getPrimerApe(),
-            ':segundo_ape' => $paciente->getSegundoApe(),
-            ':edad' => $paciente->getEdad(),
-            ':medico' => $paciente->getIdMedicoCabecera(),
-            ':calle' => $paciente->getCalle(),
-            ':numero' => $paciente->getNumero(),
-            ':colonia' => $paciente->getColonia(),
-            ':codigo_postal' => $paciente->getCodigoPostal()
-        ]);
+            $consultaExistente = $this->conexion->prepare(
+                "SELECT id_Paciente FROM pacientes WHERE SSN = :ssn LIMIT 1 FOR UPDATE"
+            );
+            $consultaExistente->execute([':ssn' => $paciente->getSSN()]);
 
-        $id = $this->conexion->lastInsertId();
-        $paciente->setIdPaciente($id);
+            if ($consultaExistente->fetchColumn() !== false) {
+                throw new \DomainException(
+                    "Ya existe un paciente registrado con ese SSN."
+                );
+            }
 
-        return $paciente;
+            $sql = "INSERT INTO pacientes
+                    (SSN, Nombre, Primer_Ape, Segundo_Ape, Edad,
+                    id_Medico_Cabecera, Calle, Numero, Colonia, Codigo_Postal)
+                    VALUES
+                    (:ssn, :nombre, :primer_ap, :segundo_ape, :edad,
+                    :medico, :calle, :numero, :colonia, :codigo_postal)";
+
+            $consulta = $this->conexion->prepare($sql);
+            $consulta->execute([
+                ':ssn' => $paciente->getSSN(),
+                ':nombre' => $paciente->getNombre(),
+                ':primer_ap' => $paciente->getPrimerApe(),
+                ':segundo_ape' => $paciente->getSegundoApe(),
+                ':edad' => $paciente->getEdad(),
+                ':medico' => $paciente->getIdMedicoCabecera(),
+                ':calle' => $paciente->getCalle(),
+                ':numero' => $paciente->getNumero(),
+                ':colonia' => $paciente->getColonia(),
+                ':codigo_postal' => $paciente->getCodigoPostal()
+            ]);
+
+            $paciente->setIdPaciente($this->conexion->lastInsertId());
+            $this->conexion->commit();
+
+            return $paciente;
+        } catch (\Throwable $e) {
+            if ($this->conexion->inTransaction()) {
+                $this->conexion->rollBack();
+            }
+            throw $e;
+        } finally {
+            MySqlAdvisoryLock::release($this->conexion, $nombreBloqueo);
+        }
     }
 
     // Buscar paciente por ID
@@ -84,45 +114,108 @@ class PacienteDAO implements PacienteRepositoryInterface {
     // Actualizar paciente
     public function actualizar($paciente) {
 
-        $sql = "UPDATE pacientes SET
-                SSN = :ssn,
-                Nombre = :nombre,
-                Primer_Ape = :primer_ap,
-                Segundo_Ape = :segundo_ape,
-                Edad = :edad,
-                id_Medico_Cabecera = :medico,
-                Calle = :calle,
-                Numero = :numero,
-                Colonia = :colonia,
-                Codigo_Postal = :codigo_postal
-                WHERE id_Paciente = :id";
+        try {
+            $this->conexion->beginTransaction();
 
-        $consulta = $this->conexion->prepare($sql);
+            $consultaActual = $this->conexion->prepare(
+                "SELECT * FROM pacientes WHERE id_Paciente = :id FOR UPDATE"
+            );
+            $consultaActual->execute([':id' => $paciente->getIdPaciente()]);
+            $filaActual = $consultaActual->fetch();
 
-        return $consulta->execute([
-            ':ssn' => $paciente->getSSN(),
-            ':nombre' => $paciente->getNombre(),
-            ':primer_ap' => $paciente->getPrimerApe(),
-            ':segundo_ape' => $paciente->getSegundoApe(),
-            ':edad' => $paciente->getEdad(),
-            ':medico' => $paciente->getIdMedicoCabecera(),
-            ':calle' => $paciente->getCalle(),
-            ':numero' => $paciente->getNumero(),
-            ':colonia' => $paciente->getColonia(),
-            ':codigo_postal' => $paciente->getCodigoPostal(),
-            ':id' => $paciente->getIdPaciente()
-        ]);
+            if (!$filaActual) {
+                $this->conexion->commit();
+                return false;
+            }
+
+            if (
+                !hash_equals(
+                    $this->versionDeFila($filaActual),
+                    $paciente->getVersion()
+                )
+            ) {
+                throw new ConcurrentModificationException(
+                    "Otro usuario modificó este paciente. Se muestran los datos actuales; revisa los cambios antes de volver a guardar."
+                );
+            }
+
+            $sql = "UPDATE pacientes SET
+                    Nombre = :nombre,
+                    Primer_Ape = :primer_ap,
+                    Segundo_Ape = :segundo_ape,
+                    Edad = :edad,
+                    id_Medico_Cabecera = :medico,
+                    Calle = :calle,
+                    Numero = :numero,
+                    Colonia = :colonia,
+                    Codigo_Postal = :codigo_postal
+                    WHERE id_Paciente = :id";
+
+            $consulta = $this->conexion->prepare($sql);
+            $consulta->execute([
+                ':nombre' => $paciente->getNombre(),
+                ':primer_ap' => $paciente->getPrimerApe(),
+                ':segundo_ape' => $paciente->getSegundoApe(),
+                ':edad' => $paciente->getEdad(),
+                ':medico' => $paciente->getIdMedicoCabecera(),
+                ':calle' => $paciente->getCalle(),
+                ':numero' => $paciente->getNumero(),
+                ':colonia' => $paciente->getColonia(),
+                ':codigo_postal' => $paciente->getCodigoPostal(),
+                ':id' => $paciente->getIdPaciente()
+            ]);
+
+            $this->conexion->commit();
+            return true;
+        } catch (\Throwable $e) {
+            if ($this->conexion->inTransaction()) {
+                $this->conexion->rollBack();
+            }
+            throw $e;
+        }
     }
 
     // Eliminar paciente y registrar auditoría de sus recetas
-    public function eliminar($id, $idUsuario, $nombreUsuario) {
+    public function eliminar($id, $idUsuario, $nombreUsuario, $version) {
 
         $operacion = $this->generarUUID();
+        $consultaSSN = $this->conexion->prepare(
+            "SELECT SSN FROM pacientes WHERE id_Paciente = :id"
+        );
+        $consultaSSN->execute([':id' => $id]);
+        $ssn = $consultaSSN->fetchColumn();
+
+        if ($ssn === false) {
+            return false;
+        }
+
+        $nombreBloqueo = MySqlAdvisoryLock::acquire(
+            $this->conexion,
+            'pat',
+            $ssn
+        );
 
         try {
 
             // Iniciar transacción
             $this->conexion->beginTransaction();
+
+            $consultaActual = $this->conexion->prepare(
+                "SELECT * FROM pacientes WHERE id_Paciente = :id FOR UPDATE"
+            );
+            $consultaActual->execute([':id' => $id]);
+            $filaActual = $consultaActual->fetch();
+
+            if (!$filaActual) {
+                $this->conexion->commit();
+                return false;
+            }
+
+            if (!hash_equals($this->versionDeFila($filaActual), $version)) {
+                throw new ConcurrentModificationException(
+                    "Otro usuario modificó este paciente. Recarga el listado antes de eliminarlo."
+                );
+            }
 
             // Configurar variables de sesión de MySQL para los triggers
             $sqlVariables = "
@@ -204,6 +297,8 @@ class PacienteDAO implements PacienteRepositoryInterface {
                     $errorLimpieza->getMessage()
                 );
             }
+
+            MySqlAdvisoryLock::release($this->conexion, $nombreBloqueo);
         }
     }
 
@@ -327,7 +422,24 @@ class PacienteDAO implements PacienteRepositoryInterface {
             $fila['Numero'],
             $fila['Colonia'],
             $fila['Codigo_Postal'],
-            $fila['id_Paciente']
+            $fila['id_Paciente'],
+            $this->versionDeFila($fila)
         );
+    }
+
+    private function versionDeFila($fila) {
+        return ConcurrencyVersion::fromRow($fila, [
+            'id_Paciente',
+            'SSN',
+            'Nombre',
+            'Primer_Ape',
+            'Segundo_Ape',
+            'Edad',
+            'id_Medico_Cabecera',
+            'Calle',
+            'Numero',
+            'Colonia',
+            'Codigo_Postal'
+        ]);
     }
 }

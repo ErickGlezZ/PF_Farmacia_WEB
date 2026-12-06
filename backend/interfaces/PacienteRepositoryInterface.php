@@ -13,7 +13,7 @@ interface PacienteRepositoryInterface {
     public function actualizar($paciente);
 
     //public function eliminar($id);
-    public function eliminar($id, $idUsuario, $nombreUsuario);
+    public function eliminar($id, $idUsuario, $nombreUsuario, $version);
 
     public function buscarPorFiltros($filtros);
 

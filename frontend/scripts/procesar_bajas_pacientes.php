@@ -47,7 +47,8 @@ try {
     $resultado = $farmacia->eliminarPaciente(
         (int)$_POST['id_Paciente'],
         $idUsuario,
-        $nombreUsuario
+        $nombreUsuario,
+        $_POST['version'] ?? null
     );
 
     if ($resultado) {
@@ -64,6 +65,14 @@ try {
 
         $_SESSION['tipo_mensaje'] = "warning";
     }
+
+    header('Location: /PF_Farmacia_WEB/pacientes');
+    exit;
+
+} catch (\App\Exceptions\ConcurrentModificationException $e) {
+
+    $_SESSION['mensaje'] = $e->getMessage();
+    $_SESSION['tipo_mensaje'] = "warning";
 
     header('Location: /PF_Farmacia_WEB/pacientes');
     exit;
