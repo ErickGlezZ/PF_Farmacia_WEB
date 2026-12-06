@@ -1,14 +1,12 @@
-
 # ==========================================
 # SEGURIDAD
 # ==========================================
 
-# Desactivar la exploración de directorios
 Options -Indexes
 DirectoryIndex index.php
 
 # ==========================================
-# PRETTY URLS
+# PRETTY URLS Y API REST
 # ==========================================
 
 <IfModule mod_rewrite.c>
@@ -16,19 +14,46 @@ DirectoryIndex index.php
     RewriteEngine On
     RewriteBase /PF_Farmacia_WEB/
 
-    # Landing page de la raíz del proyecto
+     # Transferir el encabezado Authorization a PHP.
+    SetEnvIf Authorization "(.*)" HTTP_AUTHORIZATION=$1
+
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    # Landing page
     RewriteRule ^$ index.php [L]
 
-    # Evitar acceso directo al backend
-    RewriteRule ^backend(?:/|$) - [F,L]
+    # ======================================
+    # API REST
+    # ======================================
+
+    # Permitir el acceso interno al login de la API
+    RewriteRule ^api/auth/login/?$ backend/api/auth/login.php [END,QSA]
+
+    RewriteRule ^api/auth/verificar/?$ backend/api/auth/verificar.php [END,QSA]
+
+    # API de Médicos
+    RewriteRule ^api/medicos/?$ backend/api/medicos/index.php [END,QSA]
+    RewriteRule ^api/medicos/([0-9]+)/?$ backend/api/medicos/index.php?id=$1 [END,QSA]
+
+    # API de pacientes
+    RewriteRule ^api/pacientes/?$ backend/api/pacientes/index.php [END,QSA]
+    RewriteRule ^api/pacientes/([0-9]+)/?$ backend/api/pacientes/index.php?id=$1 [END,QSA]
+
+    # API RECETAS
+    RewriteRule ^api/recetas/?$ backend/api/recetas/index.php [END,QSA]
+    RewriteRule ^api/recetas/([0-9]+)/?$ backend/api/recetas/index.php?id=$1 [END,QSA]
+
+    # Bloquear el acceso directo al backend
+    RewriteRule ^backend(?:/|$) - [F,END]
 
     # No reescribir archivos ni directorios existentes
     RewriteCond %{REQUEST_FILENAME} -f [OR]
     RewriteCond %{REQUEST_FILENAME} -d
-    RewriteRule ^ - [L]
+    RewriteRule ^ - [END]
 
     # ======================================
-    # AUTENTICACIÓN
+    # AUTENTICACIÓN WEB
     # ======================================
 
     RewriteRule ^login/?$ frontend/pages/login.php [L,QSA]
