@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Medico;
 use App\Interfaces\MedicoRepositoryInterface;
+use App\Support\ConcurrencyVersion;
 
 class MedicoService {
 
@@ -263,10 +264,7 @@ class MedicoService {
     }
 
     private function validarVersion($version) {
-        if (
-            !is_string($version) ||
-            !preg_match('/^[a-f0-9]{64}$/', $version)
-        ) {
+        if (!ConcurrencyVersion::isValid($version)) {
             throw new \InvalidArgumentException(
                 "La versión del médico no es válida. Recarga el listado e inténtalo de nuevo."
             );

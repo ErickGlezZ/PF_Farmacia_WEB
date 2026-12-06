@@ -14,6 +14,16 @@ AuthMiddleware::requireRole(
     '/PF_Farmacia_WEB/login'
 );
 
+date_default_timezone_set('America/Mexico_City');
+$fechaActual = date('d/m/Y');
+$nombreUsuario = htmlspecialchars($_SESSION['nombre_usuario'] ?? 'Usuario', ENT_QUOTES, 'UTF-8');
+$rolUsuario = htmlspecialchars($_SESSION['rol'] ?? 'Empleado', ENT_QUOTES, 'UTF-8');
+$esAdministrador = ($_SESSION['rol'] ?? '') === 'Administrador';
+
+if (empty($_SESSION['csrf_logout'])) {
+    $_SESSION['csrf_logout'] = bin2hex(random_bytes(32));
+}
+
 // Validar el ID recibido
 if (
     !isset($_GET['id']) ||
@@ -86,6 +96,9 @@ $version = $datosMedico['version'] ?? $medico->getVersion();
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <title>Editar médico | Farmacias R-X</title>
 
@@ -109,8 +122,13 @@ $version = $datosMedico['version'] ?? $medico->getVersion();
         <aside class="sidebar">
 
             <div class="sidebar-logo">
-                <i class="bi bi-capsule-pill"></i>
-                <span>Farmacias R-X</span>
+                <span class="logo-icon">
+                    <i class="bi bi-capsule-pill"></i>
+                </span>
+                <span class="logo-text">
+                    <strong>Farmacias R-X</strong>
+                    <small>Sistema de gestión</small>
+                </span>
             </div>
 
             <div class="sidebar-menu">
@@ -118,8 +136,8 @@ $version = $datosMedico['version'] ?? $medico->getVersion();
                 <p class="menu-titulo">MENÚ PRINCIPAL</p>
 
                 <a href="/PF_Farmacia_WEB/dashboard" class="menu-enlace">
-                    <i class="bi bi-house-door"></i>
-                    <span>Inicio</span>
+                    <i class="bi bi-grid-1x2-fill"></i>
+                    <span>Panel principal</span>
                 </a>
 
                 <a href="/PF_Farmacia_WEB/medicos" class="menu-enlace activo">
@@ -137,15 +155,37 @@ $version = $datosMedico['version'] ?? $medico->getVersion();
                     <span>Recetas</span>
                 </a>
 
+                <?php if ($esAdministrador): ?>
+                    <p class="menu-titulo menu-titulo-secundario">ADMINISTRACIÓN</p>
+                    <a href="/PF_Farmacia_WEB/frontend/pages/usuarios/gestion_usuarios.php" class="menu-enlace">
+                        <i class="bi bi-person-gear"></i>
+                        <span>Gestión de usuarios</span>
+                    </a>
+                    <a href="/PF_Farmacia_WEB/papelera" class="menu-enlace">
+                        <i class="bi bi-trash3"></i>
+                        <span>Papelera</span>
+                    </a>
+                <?php endif; ?>
+
+            </div>
+
+            <div class="sidebar-user">
+                <div class="user-avatar"><i class="bi bi-person-fill"></i></div>
+                <div class="user-details">
+                    <strong><?php echo $nombreUsuario; ?></strong>
+                    <span><?php echo $rolUsuario; ?></span>
+                </div>
+                <span class="user-status" title="Sesión activa"></span>
             </div>
 
             <div class="sidebar-footer">
-
-                <a href="/PF_Farmacia_WEB/login" class="menu-enlace">
-                    <i class="bi bi-box-arrow-left"></i>
-                    <span>Cerrar sesión</span>
-                </a>
-
+                <form action="/PF_Farmacia_WEB/frontend/scripts/procesar_logout.php" method="POST">
+                    <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_logout'], ENT_QUOTES, 'UTF-8'); ?>">
+                    <button type="submit" class="btn-logout">
+                        <i class="bi bi-box-arrow-left"></i>
+                        <span>Cerrar sesión</span>
+                    </button>
+                </form>
             </div>
 
         </aside>
@@ -172,17 +212,25 @@ $version = $datosMedico['version'] ?? $medico->getVersion();
 
             <!-- ENCABEZADO -->
             <header class="encabezado">
-
-                <div>
+                <div class="encabezado-titulo">
+                    <span class="breadcrumb-text">FARMACIAS R-X / MÉDICOS</span>
                     <h1>Editar médico</h1>
                     <p>Modifica la información del médico seleccionado.</p>
                 </div>
 
-                <div class="usuario-info">
-                    <i class="bi bi-person-circle"></i>
-                    <span>Administrador</span>
+                <div class="encabezado-derecha">
+                    <div class="fecha-actual">
+                        <i class="bi bi-calendar3"></i>
+                        <span><?php echo $fechaActual; ?></span>
+                    </div>
+                    <div class="usuario-info">
+                        <div class="usuario-avatar"><i class="bi bi-person-fill"></i></div>
+                        <div>
+                            <strong><?php echo $nombreUsuario; ?></strong>
+                            <span><?php echo $rolUsuario; ?></span>
+                        </div>
+                    </div>
                 </div>
-
             </header>
 
 

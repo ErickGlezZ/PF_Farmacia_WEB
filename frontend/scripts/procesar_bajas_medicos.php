@@ -62,6 +62,14 @@ try {
     header('Location: /PF_Farmacia_WEB/medicos');
     exit;
 
+} catch (\App\Exceptions\EntityInUseException $e) {
+
+    $_SESSION['mensaje'] = $e->getMessage();
+    $_SESSION['tipo_mensaje'] = "warning";
+
+    header('Location: /PF_Farmacia_WEB/medicos');
+    exit;
+
 } catch (\App\Exceptions\ConcurrentModificationException $e) {
 
     $_SESSION['mensaje'] = $e->getMessage();

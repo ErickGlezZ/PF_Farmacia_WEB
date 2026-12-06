@@ -6,6 +6,9 @@ use PDO;
 use App\Models\Medico;
 use App\Interfaces\MedicoRepositoryInterface;
 use App\Exceptions\ConcurrentModificationException;
+use App\Exceptions\EntityInUseException;
+use App\Support\ConcurrencyVersion;
+use App\Support\MySqlAdvisoryLock;
 
 class MedicoDAO implements MedicoRepositoryInterface {
 
@@ -17,8 +20,11 @@ class MedicoDAO implements MedicoRepositoryInterface {
 
     public function guardar($medico) {
 
-        $nombreBloqueo = $this->nombreBloqueoSSN($medico->getSSN());
-        $this->adquirirBloqueo($nombreBloqueo);
+        $nombreBloqueo = MySqlAdvisoryLock::acquire(
+            $this->conexion,
+            'med',
+            $medico->getSSN()
+        );
 
         try {
             $this->conexion->beginTransaction();
@@ -59,7 +65,7 @@ class MedicoDAO implements MedicoRepositoryInterface {
             }
             throw $e;
         } finally {
-            $this->liberarBloqueo($nombreBloqueo);
+            MySqlAdvisoryLock::release($this->conexion, $nombreBloqueo);
         }
     }
 
@@ -115,7 +121,7 @@ class MedicoDAO implements MedicoRepositoryInterface {
 
             if (
                 !hash_equals(
-                    $this->crearVersion($filaActual),
+                    $this->versionDeFila($filaActual),
                     $medico->getVersion()
                 )
             ) {
@@ -167,8 +173,11 @@ class MedicoDAO implements MedicoRepositoryInterface {
             return false;
         }
 
-        $nombreBloqueo = $this->nombreBloqueoSSN($ssn);
-        $this->adquirirBloqueo($nombreBloqueo);
+        $nombreBloqueo = MySqlAdvisoryLock::acquire(
+            $this->conexion,
+            'med',
+            $ssn
+        );
 
         try {
 
@@ -186,10 +195,21 @@ class MedicoDAO implements MedicoRepositoryInterface {
             }
 
             if (
-                !hash_equals($this->crearVersion($filaActual), $version)
+                !hash_equals($this->versionDeFila($filaActual), $version)
             ) {
                 throw new ConcurrentModificationException(
                     "Otro usuario modificó este médico. Recarga el listado antes de eliminarlo."
+                );
+            }
+
+            $consultaRecetas = $this->conexion->prepare(
+                "SELECT COUNT(*) FROM recetas WHERE id_Medico = :id"
+            );
+            $consultaRecetas->execute([':id' => $id]);
+
+            if ((int)$consultaRecetas->fetchColumn() > 0) {
+                throw new EntityInUseException(
+                    "No se puede eliminar este médico porque tiene recetas asociadas. Elimina o reasigna esas recetas primero."
                 );
             }
 
@@ -249,7 +269,7 @@ class MedicoDAO implements MedicoRepositoryInterface {
                 );
             }
 
-            $this->liberarBloqueo($nombreBloqueo);
+            MySqlAdvisoryLock::release($this->conexion, $nombreBloqueo);
         }
     }
 
@@ -344,40 +364,20 @@ class MedicoDAO implements MedicoRepositoryInterface {
             $fila['Especialidad'],
             $fila['Años_Experiencia'],
             $fila['id_Medico'],
-            $this->crearVersion($fila)
+            $this->versionDeFila($fila)
         );
     }
 
-    private function crearVersion($fila) {
-        return hash('sha256', json_encode([
-            $fila['id_Medico'],
-            $fila['SSN'],
-            $fila['Nombre'],
-            $fila['Primer_Ap'],
-            $fila['Segundo_Ape'],
-            $fila['Especialidad'],
-            $fila['Años_Experiencia']
-        ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
-    }
-
-    private function nombreBloqueoSSN($ssn) {
-        return 'med_' . substr(hash('sha256', $ssn), 0, 60);
-    }
-
-    private function adquirirBloqueo($nombre) {
-        $consulta = $this->conexion->prepare('SELECT GET_LOCK(:nombre, 5)');
-        $consulta->execute([':nombre' => $nombre]);
-
-        if ((int) $consulta->fetchColumn() !== 1) {
-            throw new \RuntimeException(
-                "No fue posible asegurar el registro del médico. Inténtalo nuevamente."
-            );
-        }
-    }
-
-    private function liberarBloqueo($nombre) {
-        $consulta = $this->conexion->prepare('SELECT RELEASE_LOCK(:nombre)');
-        $consulta->execute([':nombre' => $nombre]);
+    private function versionDeFila($fila) {
+        return ConcurrencyVersion::fromRow($fila, [
+            'id_Medico',
+            'SSN',
+            'Nombre',
+            'Primer_Ap',
+            'Segundo_Ape',
+            'Especialidad',
+            'Años_Experiencia'
+        ]);
     }
 
 }
