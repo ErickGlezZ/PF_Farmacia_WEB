@@ -40,7 +40,15 @@ try {
     $farmacia = new FarmaciaFacade();
 
     // Enviar los datos al controlador para actualizar
-    $farmacia->actualizarMedico($_POST);
+    $actualizado = $farmacia->actualizarMedico($_POST);
+
+    if (!$actualizado) {
+        unset($_SESSION['datos_medico_edicion']);
+        $_SESSION['mensaje'] = "No se encontró el médico que intentas actualizar.";
+        $_SESSION['tipo_mensaje'] = "warning";
+        header('Location: /PF_Farmacia_WEB/medicos');
+        exit;
+    }
 
     // Limpiar datos anteriores
     unset($_SESSION['datos_medico_edicion']);
@@ -51,6 +59,15 @@ try {
 
     // Regresar al listado
     header('Location: /PF_Farmacia_WEB/medicos');
+    exit;
+
+} catch (\App\Exceptions\ConcurrentModificationException $e) {
+
+    unset($_SESSION['datos_medico_edicion']);
+    $_SESSION['mensaje'] = $e->getMessage();
+    $_SESSION['tipo_mensaje'] = "warning";
+
+    header('Location: /PF_Farmacia_WEB/medicos/editar/' . urlencode((string)$id));
     exit;
 
 } catch (Throwable $e) {

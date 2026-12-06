@@ -48,12 +48,13 @@ class MedicoService {
         }
 
         $this->validarMedico($medico);
+        $this->validarVersion($medico->getVersion());
 
         return $this->medicoRepository->actualizar($medico);
     }
 
     // Eliminar médico
-    public function eliminarMedico($id, $idUsuario, $nombreUsuario) {
+    public function eliminarMedico($id, $idUsuario, $nombreUsuario, $version) {
 
         if (
             !is_numeric($id) ||
@@ -81,10 +82,13 @@ class MedicoService {
             );
         }
 
+        $this->validarVersion($version);
+
         return $this->medicoRepository->eliminar(
             (int)$id,
             (int)$idUsuario,
-            trim($nombreUsuario)
+            trim($nombreUsuario),
+            $version
         );
     }
 
@@ -256,6 +260,17 @@ class MedicoService {
 
         }
 
+    }
+
+    private function validarVersion($version) {
+        if (
+            !is_string($version) ||
+            !preg_match('/^[a-f0-9]{64}$/', $version)
+        ) {
+            throw new \InvalidArgumentException(
+                "La versión del médico no es válida. Recarga el listado e inténtalo de nuevo."
+            );
+        }
     }
 
 }

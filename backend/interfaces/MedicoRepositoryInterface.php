@@ -12,7 +12,7 @@ interface MedicoRepositoryInterface {
 
     public function actualizar($medico);
 
-    public function eliminar($id, $idUsuario, $nombreUsuario);
+    public function eliminar($id, $idUsuario, $nombreUsuario, $version);
 
     public function buscarPorFiltros($filtros);
 

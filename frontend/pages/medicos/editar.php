@@ -76,6 +76,7 @@ $primerAp = $datosMedico['Primer_Ap'] ?? $medico->getPrimerAp();
 $segundoApe = $datosMedico['Segundo_Ape'] ?? $medico->getSegundoApe();
 $especialidad = $datosMedico['Especialidad'] ?? $medico->getEspecialidad();
 $experiencia = $datosMedico['Años_Experiencia'] ?? $medico->getAñosExperiencia();
+$version = $datosMedico['version'] ?? $medico->getVersion();
 
 ?>
 
@@ -229,6 +230,11 @@ $experiencia = $datosMedico['Años_Experiencia'] ?? $medico->getAñosExperiencia
                             type="hidden"
                             name="id_Medico"
                             value="<?= htmlspecialchars((string)$idMedico, ENT_QUOTES, 'UTF-8') ?>"
+                        >
+                        <input
+                            type="hidden"
+                            name="version"
+                            value="<?= htmlspecialchars((string)$version, ENT_QUOTES, 'UTF-8') ?>"
                         >
 
 

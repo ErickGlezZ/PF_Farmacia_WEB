@@ -5,6 +5,7 @@ namespace App\DAO;
 use PDO;
 use App\Models\Medico;
 use App\Interfaces\MedicoRepositoryInterface;
+use App\Exceptions\ConcurrentModificationException;
 
 class MedicoDAO implements MedicoRepositoryInterface {
 
@@ -16,28 +17,50 @@ class MedicoDAO implements MedicoRepositoryInterface {
 
     public function guardar($medico) {
 
-        $sql = "INSERT INTO medicos
-                (SSN, Nombre, Primer_Ap, Segundo_Ape, Especialidad, `Años_Experiencia`)
-                VALUES
-                (:ssn, :nombre, :primer_ap, :segundo_ape, :especialidad, :experiencia)";
+        $nombreBloqueo = $this->nombreBloqueoSSN($medico->getSSN());
+        $this->adquirirBloqueo($nombreBloqueo);
 
-        $consulta = $this->conexion->prepare($sql);
+        try {
+            $this->conexion->beginTransaction();
 
-        $consulta->execute([
-            ':ssn' => $medico->getSSN(),
-            ':nombre' => $medico->getNombre(),
-            ':primer_ap' => $medico->getPrimerAp(),
-            ':segundo_ape' => $medico->getSegundoApe(),
-            ':especialidad' => $medico->getEspecialidad(),
-            ':experiencia' => $medico->getAñosExperiencia()
-        ]);
+            $consultaExistente = $this->conexion->prepare(
+                "SELECT id_Medico FROM medicos WHERE SSN = :ssn LIMIT 1 FOR UPDATE"
+            );
+            $consultaExistente->execute([':ssn' => $medico->getSSN()]);
 
+            if ($consultaExistente->fetchColumn() !== false) {
+                throw new \DomainException(
+                    "Ya existe un médico registrado con ese SSN."
+                );
+            }
 
-        $id = $this->conexion->lastInsertId();
+            $sql = "INSERT INTO medicos
+                    (SSN, Nombre, Primer_Ap, Segundo_Ape, Especialidad, `Años_Experiencia`)
+                    VALUES
+                    (:ssn, :nombre, :primer_ap, :segundo_ape, :especialidad, :experiencia)";
 
-        $medico->setIdMedico($id);
+            $consulta = $this->conexion->prepare($sql);
+            $consulta->execute([
+                ':ssn' => $medico->getSSN(),
+                ':nombre' => $medico->getNombre(),
+                ':primer_ap' => $medico->getPrimerAp(),
+                ':segundo_ape' => $medico->getSegundoApe(),
+                ':especialidad' => $medico->getEspecialidad(),
+                ':experiencia' => $medico->getAñosExperiencia()
+            ]);
 
-        return $medico;
+            $medico->setIdMedico($this->conexion->lastInsertId());
+            $this->conexion->commit();
+
+            return $medico;
+        } catch (\Throwable $e) {
+            if ($this->conexion->inTransaction()) {
+                $this->conexion->rollBack();
+            }
+            throw $e;
+        } finally {
+            $this->liberarBloqueo($nombreBloqueo);
+        }
     }
 
     public function buscarPorId($id) {
@@ -76,36 +99,99 @@ class MedicoDAO implements MedicoRepositoryInterface {
 
     public function actualizar($medico) {
 
-        $sql = "UPDATE medicos SET
-                SSN = :ssn,
-                Nombre = :nombre,
-                Primer_Ap = :primer_ap,
-                Segundo_Ape = :segundo_ape,
-                Especialidad = :especialidad,
-                `Años_Experiencia` = :experiencia
-                WHERE id_Medico = :id";
+        try {
+            $this->conexion->beginTransaction();
 
-        $consulta = $this->conexion->prepare($sql);
+            $consultaActual = $this->conexion->prepare(
+                "SELECT * FROM medicos WHERE id_Medico = :id FOR UPDATE"
+            );
+            $consultaActual->execute([':id' => $medico->getIdMedico()]);
+            $filaActual = $consultaActual->fetch();
 
-        return $consulta->execute([
-            ':ssn' => $medico->getSSN(),
-            ':nombre' => $medico->getNombre(),
-            ':primer_ap' => $medico->getPrimerAp(),
-            ':segundo_ape' => $medico->getSegundoApe(),
-            ':especialidad' => $medico->getEspecialidad(),
-            ':experiencia' => $medico->getAñosExperiencia(),
-            ':id' => $medico->getIdMedico()
-        ]);
+            if (!$filaActual) {
+                $this->conexion->commit();
+                return false;
+            }
+
+            if (
+                !hash_equals(
+                    $this->crearVersion($filaActual),
+                    $medico->getVersion()
+                )
+            ) {
+                throw new ConcurrentModificationException(
+                    "Otro usuario modificó este médico. Se muestran los datos actuales; revisa los cambios antes de volver a guardar."
+                );
+            }
+
+            $sql = "UPDATE medicos SET
+                    Nombre = :nombre,
+                    Primer_Ap = :primer_ap,
+                    Segundo_Ape = :segundo_ape,
+                    Especialidad = :especialidad,
+                    `Años_Experiencia` = :experiencia
+                    WHERE id_Medico = :id";
+
+            $consulta = $this->conexion->prepare($sql);
+
+            $consulta->execute([
+                ':nombre' => $medico->getNombre(),
+                ':primer_ap' => $medico->getPrimerAp(),
+                ':segundo_ape' => $medico->getSegundoApe(),
+                ':especialidad' => $medico->getEspecialidad(),
+                ':experiencia' => $medico->getAñosExperiencia(),
+                ':id' => $medico->getIdMedico()
+            ]);
+
+            $this->conexion->commit();
+            return true;
+        } catch (\Throwable $e) {
+            if ($this->conexion->inTransaction()) {
+                $this->conexion->rollBack();
+            }
+            throw $e;
+        }
     }
 
     // Eliminar médico y registrar quién realizó la eliminación
-    public function eliminar($id, $idUsuario, $nombreUsuario) {
+    public function eliminar($id, $idUsuario, $nombreUsuario, $version) {
 
         $idOperacion = $this->generarUUID();
+        $consultaSSN = $this->conexion->prepare(
+            "SELECT SSN FROM medicos WHERE id_Medico = :id"
+        );
+        $consultaSSN->execute([':id' => $id]);
+        $ssn = $consultaSSN->fetchColumn();
+
+        if ($ssn === false) {
+            return false;
+        }
+
+        $nombreBloqueo = $this->nombreBloqueoSSN($ssn);
+        $this->adquirirBloqueo($nombreBloqueo);
 
         try {
 
             $this->conexion->beginTransaction();
+
+            $consultaActual = $this->conexion->prepare(
+                "SELECT * FROM medicos WHERE id_Medico = :id FOR UPDATE"
+            );
+            $consultaActual->execute([':id' => $id]);
+            $filaActual = $consultaActual->fetch();
+
+            if (!$filaActual) {
+                $this->conexion->commit();
+                return false;
+            }
+
+            if (
+                !hash_equals($this->crearVersion($filaActual), $version)
+            ) {
+                throw new ConcurrentModificationException(
+                    "Otro usuario modificó este médico. Recarga el listado antes de eliminarlo."
+                );
+            }
 
             // Identificar al usuario que realiza la eliminación
             $sqlVariables = "
@@ -162,6 +248,8 @@ class MedicoDAO implements MedicoRepositoryInterface {
                     $errorLimpieza->getMessage()
                 );
             }
+
+            $this->liberarBloqueo($nombreBloqueo);
         }
     }
 
@@ -255,8 +343,41 @@ class MedicoDAO implements MedicoRepositoryInterface {
             $fila['Segundo_Ape'],
             $fila['Especialidad'],
             $fila['Años_Experiencia'],
-            $fila['id_Medico']
+            $fila['id_Medico'],
+            $this->crearVersion($fila)
         );
+    }
+
+    private function crearVersion($fila) {
+        return hash('sha256', json_encode([
+            $fila['id_Medico'],
+            $fila['SSN'],
+            $fila['Nombre'],
+            $fila['Primer_Ap'],
+            $fila['Segundo_Ape'],
+            $fila['Especialidad'],
+            $fila['Años_Experiencia']
+        ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+    }
+
+    private function nombreBloqueoSSN($ssn) {
+        return 'med_' . substr(hash('sha256', $ssn), 0, 60);
+    }
+
+    private function adquirirBloqueo($nombre) {
+        $consulta = $this->conexion->prepare('SELECT GET_LOCK(:nombre, 5)');
+        $consulta->execute([':nombre' => $nombre]);
+
+        if ((int) $consulta->fetchColumn() !== 1) {
+            throw new \RuntimeException(
+                "No fue posible asegurar el registro del médico. Inténtalo nuevamente."
+            );
+        }
+    }
+
+    private function liberarBloqueo($nombre) {
+        $consulta = $this->conexion->prepare('SELECT RELEASE_LOCK(:nombre)');
+        $consulta->execute([':nombre' => $nombre]);
     }
 
 }

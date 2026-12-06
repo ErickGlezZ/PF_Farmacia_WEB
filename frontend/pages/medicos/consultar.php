@@ -553,6 +553,11 @@ if (!in_array($tipoMensaje, ['success', 'danger', 'warning', 'info'], true)) {
                         idOculto.name = 'id_Medico';
                         idOculto.value = medico.id;
 
+                        const versionOculta = document.createElement('input');
+                        versionOculta.type = 'hidden';
+                        versionOculta.name = 'version';
+                        versionOculta.value = medico.version;
+
                         const botonEliminar = document.createElement('button');
 
                         botonEliminar.type = 'submit';
@@ -564,7 +569,7 @@ if (!in_array($tipoMensaje, ['success', 'danger', 'warning', 'info'], true)) {
 
                         botonEliminar.append(iconoEliminar);
 
-                        formulario.append(idOculto, botonEliminar);
+                        formulario.append(idOculto, versionOculta, botonEliminar);
 
                         // Confirmación de eliminación
                         formulario.addEventListener('submit', function(evento) {

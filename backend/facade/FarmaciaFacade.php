@@ -114,11 +114,12 @@ class FarmaciaFacade {
         return $this->medicoController->actualizar($datos);
     }
 
-    public function eliminarMedico($id, $idUsuario, $nombreUsuario) {
+    public function eliminarMedico($id, $idUsuario, $nombreUsuario, $version) {
         return $this->medicoController->eliminar(
             $id,
             $idUsuario,
-            $nombreUsuario
+            $nombreUsuario,
+            $version
         );
     }
 

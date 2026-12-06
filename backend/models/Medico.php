@@ -11,6 +11,7 @@ class Medico {
     private $Segundo_Ape;
     private $Especialidad;
     private $Años_Experiencia;
+    private $version;
 
     public function __construct(
         $SSN,
@@ -19,7 +20,8 @@ class Medico {
         $Segundo_Ape,
         $Especialidad,
         $Años_Experiencia,
-        $id_Medico = null
+        $id_Medico = null,
+        $version = null
     ) {
 
         $this->id_Medico = $id_Medico;
@@ -29,6 +31,7 @@ class Medico {
         $this->Segundo_Ape = $Segundo_Ape;
         $this->Especialidad = $Especialidad;
         $this->Años_Experiencia = $Años_Experiencia;
+        $this->version = $version;
 
     }
 
@@ -60,6 +63,10 @@ class Medico {
         return $this->Años_Experiencia;
     }
 
+    public function getVersion() {
+        return $this->version;
+    }
+
 
 
     public function setIdMedico($id_Medico) {
@@ -87,6 +94,10 @@ class Medico {
 
     public function setAñosExperiencia($Años_Experiencia) {
         $this->Años_Experiencia = $Años_Experiencia;
+    }
+
+    public function setVersion($version) {
+        $this->version = $version;
     }
 
 }

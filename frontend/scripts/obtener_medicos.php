@@ -35,7 +35,8 @@ try {
             'primerAp' => $medico->getPrimerAp(),
             'segundoAp' => $medico->getSegundoApe(),
             'especialidad' => $medico->getEspecialidad(),
-            'experiencia' => $medico->getAñosExperiencia()
+            'experiencia' => $medico->getAñosExperiencia(),
+            'version' => $medico->getVersion()
         ];
 
     }
